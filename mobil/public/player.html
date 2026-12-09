@@ -108,6 +108,9 @@
   #timer-wrap { height:7px; background:rgba(255,255,255,.13); margin:0 0 2px; }
   #timer-bar { border-radius:999px; background:linear-gradient(90deg,#77bc8e,#f3d48b); }
   .q-text { margin:5px 0 4px; max-width:540px; font-size:clamp(1.45rem,6vw,2rem); line-height:1.28; font-weight:750; letter-spacing:-.02em; }
+  .chain-line { margin:.12em 0; }
+  .chain-line.bridge { color:#fff1c8; }
+  .chain-line.final { color:#f3d48b; font-weight:850; margin-top:.4em; }
   #media-hint { padding:10px 13px; border-radius:14px; color:#f3d48b; background:rgba(243,212,139,.1); border:1px solid rgba(243,212,139,.28); font-size:.88rem; text-align:center; }
   .answers { display:grid; grid-template-columns:1fr; gap:10px; flex:none; width:100%; margin-top:2px; }
   .ans, .ans.a0, .ans.a1, .ans.a2, .ans.a3 {
@@ -231,6 +234,17 @@ const Sound = {
   fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, i * .12, .5, 'triangle', .2)); }
 };
 
+function renderChain(target, chain, fallback) {
+  target.replaceChildren();
+  if (!Array.isArray(chain) || !chain.length) { target.textContent = fallback || ''; return; }
+  chain.forEach((sentence, i) => {
+    const line = document.createElement('div');
+    line.className = 'chain-line' + (i ? ' bridge' : '') + (i === chain.length - 1 ? ' final' : '');
+    line.textContent = sentence;
+    target.appendChild(line);
+  });
+}
+
 function showScreen(id) {
   screens.forEach(s => $(s).classList.remove('active'));
   $(id).classList.add('active');
@@ -323,7 +337,7 @@ function render(s) {
       answeredThis = m ? m.answered : false;
       $('q-cat').textContent = q.catIcon + ' ' + q.catName;
       $('q-num').textContent = (s.qIndex + 1) + '/' + s.total;
-      $('q-text').textContent = q.q;
+      renderChain($('q-text'), q.chain, q.q);
       const mediaHint = $('media-hint');
       mediaHint.style.display = q.media ? '' : 'none';
       mediaHint.textContent = q.media ? '🎬 Se på værts-skærmen — musikklippet spiller dér' : '';
