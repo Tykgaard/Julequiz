@@ -83,6 +83,7 @@
   .question-text { font-size: clamp(1.4rem, 3.6vw, 2.6rem); line-height: 1.25; margin: .4rem 0 1rem; max-width: 1100px; }
   .media-panel { width: min(660px, 86vw); margin: 0 auto 1rem; }
   .media-label { color: var(--gold); margin-bottom: .45rem; font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; }
+  .media-note { margin-top: .45rem; opacity: .78; font-size: .9rem; }
   .media-panel iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 2px solid rgba(255,209,102,.6); border-radius: 16px; background: #000; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
 
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: min(1100px, 94vw); }
@@ -96,6 +97,17 @@
   .tile.t2 { background: #d89e00; } .tile.t3 { background: #26890c; }
   .tile.correct { outline: 5px solid var(--gold); animation: pulse .7s ease infinite alternate; }
   .tile.dim { opacity: .3; }
+  /* Værts-skærmen bruger quizzen egne julefarver — ikke fire Kahoot-farver */
+  .tile.t0, .tile.t1, .tile.t2, .tile.t3 {
+    color: #17362b; background: linear-gradient(180deg, #fffdf6, #eee8d7);
+    border: 1px solid rgba(255,255,255,.62); box-shadow: 0 7px 18px rgba(0,0,0,.2);
+  }
+  .tile .shape { width: 2em; height: 2em; display: grid; place-items: center; border-radius: 12px; background: #e4dcc6; color: #42604c; font-size: .9em; font-weight: 900; }
+  .tile.correct { color: #143b28; background: linear-gradient(135deg, #e3f5e7, #d4ebd8); border: 2px solid #8bc59b; outline: none; }
+  .tile.correct .shape { color: #fff; background: #347652; }
+  .tile.dim { opacity: .52; }
+  .media-open { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; margin-top: .65rem; padding: .7rem 1.15rem; border-radius: 999px; background: linear-gradient(180deg,#ffe08a,#e0a92e); color: #493300; font-weight: bold; text-decoration: none; box-shadow: 0 4px 0 #9a7414; }
+  .media-open:hover { filter: brightness(1.08); }
   @keyframes pulse { from { box-shadow: 0 0 10px rgba(255,209,102,.4); } to { box-shadow: 0 0 30px rgba(255,209,102,.9); } }
 
   .answered-count { margin-top: 1.4rem; font-size: clamp(1.1rem, 2.4vw, 1.6rem); color: var(--gold); }
@@ -2633,7 +2645,7 @@ const Sound = {
 /* ==================== TILSTAND ==================== */
 const $ = id => document.getElementById(id);
 const screens = ['screen-lobby', 'screen-category', 'screen-question', 'screen-reveal', 'screen-scoreboard', 'screen-podium'];
-const SHAPES = ['▲', '◆', '●', '■'];
+const SHAPES = ['A', 'B', 'C', 'D'];
 
 let offset = 0;               // serverTime - localTime
 let prev = { phase: null, joined: 0, answered: 0 };
@@ -2719,11 +2731,20 @@ function renderMedia(q) {
   label.className = 'media-label';
   label.textContent = q.media.label || 'Musikklip';
   const frame = document.createElement('iframe');
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(q.media.id) + '?start=' + encodeURIComponent(q.media.start || 0) + '&end=' + encodeURIComponent(q.media.end || 0) + '&controls=1&rel=0&modestbranding=1';
+  frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(q.media.id) + '?start=' + encodeURIComponent(q.media.start || 0) + '&end=' + encodeURIComponent(q.media.end || 0) + '&controls=1&rel=0&playsinline=1';
   frame.title = q.media.label || 'Musikklip';
-  frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
   frame.allowFullscreen = true;
-  panel.append(label, frame);
+  const note = document.createElement('div');
+  note.className = 'media-note';
+  note.textContent = 'Tryk ▶ i afspilleren for lyd. Hvis den er stille, åbn klippet med lyd i YouTube:';
+  const open = document.createElement('a');
+  open.className = 'media-open';
+  open.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(q.media.id) + '&t=' + encodeURIComponent(q.media.start || 0) + 's';
+  open.target = '_blank'; open.rel = 'noopener noreferrer';
+  open.textContent = '▶ Afspil klippet med lyd';
+  panel.append(label, frame, note, open);
   panel.style.display = 'block';
 }
 
