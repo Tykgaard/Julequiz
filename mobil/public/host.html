@@ -80,7 +80,10 @@
   #timer-wrap { width: min(1100px, 94vw); height: 14px; border-radius: 999px; background: rgba(255,255,255,.12); margin: 1rem 0; overflow: hidden; }
   #timer-bar { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #27915a, var(--gold) 70%, var(--red)); }
 
-  .question-text { font-size: clamp(1.4rem, 3.6vw, 2.6rem); line-height: 1.25; margin: .4rem 0 1.6rem; max-width: 1100px; }
+  .question-text { font-size: clamp(1.4rem, 3.6vw, 2.6rem); line-height: 1.25; margin: .4rem 0 1rem; max-width: 1100px; }
+  .media-panel { width: min(660px, 86vw); margin: 0 auto 1rem; }
+  .media-label { color: var(--gold); margin-bottom: .45rem; font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; }
+  .media-panel iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 2px solid rgba(255,209,102,.6); border-radius: 16px; background: #000; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
 
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: min(1100px, 94vw); }
   .tile {
@@ -178,6 +181,7 @@
   </div>
   <div id="timer-wrap"><div id="timer-bar"></div></div>
   <div class="question-text" id="question-text"></div>
+  <div class="media-panel" id="question-media" style="display:none"></div>
   <div class="tiles" id="tiles"></div>
   <div class="answered-count" id="answered-count"></div>
   <div class="q-controls">
@@ -2704,12 +2708,32 @@ function renderLobby(s, joined) {
   });
 }
 
+function renderMedia(q) {
+  const panel = $('question-media');
+  const key = String(state.qIndex);
+  if (!q.media) { panel.replaceChildren(); panel.style.display = 'none'; delete panel.dataset.q; return; }
+  if (panel.dataset.q === key) return;
+  panel.dataset.q = key;
+  panel.replaceChildren();
+  const label = document.createElement('div');
+  label.className = 'media-label';
+  label.textContent = q.media.label || 'Musikklip';
+  const frame = document.createElement('iframe');
+  frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(q.media.id) + '?start=' + encodeURIComponent(q.media.start || 0) + '&end=' + encodeURIComponent(q.media.end || 0) + '&controls=1&rel=0&modestbranding=1';
+  frame.title = q.media.label || 'Musikklip';
+  frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+  frame.allowFullscreen = true;
+  panel.append(label, frame);
+  panel.style.display = 'block';
+}
+
 function renderQuestion(s, joined, answered) {
   showScreen('screen-question');
   const q = s.question;
   $('q-category').textContent = q.catIcon + ' ' + q.catName;
   $('q-count').textContent = 'Spørgsmål ' + (s.qIndex + 1) + ' af ' + s.total;
   $('question-text').textContent = q.q;
+  renderMedia(q);
 
   const tiles = $('tiles');
   if (tiles.children.length !== 4 || tiles.dataset.q !== s.qIndex + '') {
@@ -2740,6 +2764,8 @@ function renderReveal(s, answered) {
   const q = s.question;
   $('r-category').textContent = q.catIcon + ' ' + q.catName + ' · facit';
   $('r-question').textContent = q.q;
+  const mediaPanel = $('question-media');
+  mediaPanel.replaceChildren(); mediaPanel.style.display = 'none'; delete mediaPanel.dataset.q;
 
   const tiles = $('r-tiles');
   tiles.innerHTML = '';
