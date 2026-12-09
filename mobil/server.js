@@ -59,8 +59,8 @@ function snapshot(includeAnswer) {
     const cat = CATEGORIES.find(c => c.id === q.cat) || { name: '', icon: '' };
     s.question = {
       catName: cat.name, catIcon: cat.icon,
-      q: q.q, options: q.opts,
-      endsAt: state.endsAt, duration: ROUND_TIME
+      q: q.q, options: q.opts, media: q.media || null,
+      endsAt: state.endsAt, duration: q.seconds || ROUND_TIME
     };
     if (state.phase === 'reveal') {
       s.reveal = { answer: q.a, fact: q.fact };
@@ -112,7 +112,7 @@ function startQuestion(i) {
   state.qIndex = i;
   state.question = QUESTIONS[i];
   state.phase = 'question';
-  state.endsAt = Date.now() + ROUND_TIME * 1000;
+  state.endsAt = Date.now() + (state.question.seconds || ROUND_TIME) * 1000;
   for (const p of state.players) {
     p.answeredAt = 0;
     p.lastChoice = -1;
@@ -142,7 +142,7 @@ function handleAnswer(id, choice) {
   const remaining = Math.max(0, (state.endsAt - p.answeredAt) / 1000);
   p.lastCorrect = choice === state.question.a;
   p.lastPoints = p.lastCorrect
-    ? POINTS_BASE + Math.round(POINTS_BONUS * remaining / ROUND_TIME)
+    ? POINTS_BASE + Math.round(POINTS_BONUS * remaining / (state.question.seconds || ROUND_TIME))
     : 0;
   p.score += p.lastPoints;
   broadcast();
