@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Julefrokostquizzen 🎄</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --red: #c0392b;
+    --dark-red: #7b1a10;
+    --green: #1e7a46;
+    --gold: #ffd166;
+    --cream: #fff8ec;
+    --night: #0d1b2a;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: radial-gradient(ellipse at 50% -20%, #1b3a5c 0%, #0d1b2a 55%, #070d15 100%);
+    color: var(--cream);
+    overflow: hidden;
+    min-height: 100vh;
+  }
+
+  #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+  .screen {
+    position: fixed; inset: 0; z-index: 2;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4vh 5vw; text-align: center;
+    overflow-y: auto;
+  }
+  .screen.active { display: flex; }
+
+  h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); color: var(--gold); text-shadow: 0 0 24px rgba(255,209,102,.45), 0 4px 0 rgba(0,0,0,.35); letter-spacing: .02em; }
+  h2 { font-size: clamp(1.4rem, 3.4vw, 2.4rem); margin-bottom: 1.2rem; }
+
+  .subtitle { font-size: clamp(1rem, 2.2vw, 1.4rem); opacity: .9; margin-top: .8rem; font-style: italic; }
+
+  .btn {
+    font-family: inherit; cursor: pointer; border: none; border-radius: 999px;
+    padding: 1em 2.4em; font-size: clamp(1.05rem, 2.4vw, 1.5rem); font-weight: bold;
+    color: #fff; background: linear-gradient(180deg, var(--red), var(--dark-red));
+    box-shadow: 0 6px 0 #4d0f08, 0 10px 24px rgba(0,0,0,.45);
+    transition: transform .08s, box-shadow .08s, filter .15s;
+    letter-spacing: .02em;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #4d0f08, 0 6px 14px rgba(0,0,0,.45); }
+  .btn.green { background: linear-gradient(180deg, #27915a, #14603a); box-shadow: 0 6px 0 #0c3d24, 0 10px 24px rgba(0,0,0,.45); }
+  .btn.green:active { box-shadow: 0 2px 0 #0c3d24, 0 6px 14px rgba(0,0,0,.45); }
+  .btn.gold { background: linear-gradient(180deg, #ffe08a, #e0a92e); color: #5a3d00; box-shadow: 0 6px 0 #9a7414, 0 10px 24px rgba(0,0,0,.45); }
+  .btn.gold:active { box-shadow: 0 2px 0 #9a7414, 0 6px 14px rgba(0,0,0,.45); }
+  .btn.small { font-size: 1rem; padding: .6em 1.6em; }
+
+  /* ---------- setup ---------- */
+  .setup-grid { display: flex; flex-direction: column; gap: .7rem; margin: 1.6rem 0; width: min(480px, 88vw); }
+  .player-row { display: flex; align-items: center; gap: .8rem; }
+  .player-dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 10px rgba(255,255,255,.25); }
+  .player-row input {
+    flex: 1; font-family: inherit; font-size: 1.15rem; padding: .55em .9em;
+    border-radius: 12px; border: 2px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08); color: var(--cream); outline: none;
+  }
+  .player-row input:focus { border-color: var(--gold); background: rgba(255,255,255,.14); }
+
+  /* ---------- category splash ---------- */
+  #screen-category .cat-badge {
+    font-size: clamp(1rem, 2.2vw, 1.4rem); letter-spacing: .35em; text-transform: uppercase;
+    color: var(--gold); opacity: .85; margin-bottom: 1rem;
+  }
+  #screen-category .cat-icon { font-size: clamp(4rem, 12vw, 8rem); animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { 0% { transform: scale(.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+  /* ---------- question ---------- */
+  #screen-question { justify-content: flex-start; padding-top: 3vh; }
+  .q-top { display: flex; align-items: center; gap: 1rem; width: min(1100px, 94vw); }
+  .q-category { font-size: clamp(.8rem, 1.6vw, 1rem); letter-spacing: .25em; text-transform: uppercase; color: var(--gold); opacity: .85; }
+  .q-count { margin-left: auto; opacity: .7; font-size: 1rem; }
+
+  #timer-bar-wrap { width: min(1100px, 94vw); height: 14px; border-radius: 999px; background: rgba(255,255,255,.12); margin: 1.2rem 0 .6rem; overflow: hidden; }
+  #timer-bar { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--green), var(--gold) 70%, var(--red)); transition: width .95s linear; }
+  #timer-num { font-size: 1.2rem; opacity: .85; margin-bottom: 1rem; }
+
+  .question-text {
+    font-size: clamp(1.5rem, 3.8vw, 2.8rem); line-height: 1.25; margin: .6rem 0 2rem;
+    text-shadow: 0 3px 12px rgba(0,0,0,.5); max-width: 1100px;
+  }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: min(1100px, 94vw); }
+  @media (max-width: 640px) { .options { grid-template-columns: 1fr; } }
+  .opt {
+    display: flex; align-items: center; gap: 1rem; text-align: left;
+    padding: 1em 1.2em; border-radius: 16px; font-size: clamp(1.05rem, 2.4vw, 1.5rem);
+    background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.16);
+    transition: transform .12s, background .2s, border-color .2s;
+  }
+  .opt .letter {
+    width: 1.8em; height: 1.8em; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; font-weight: bold; color: #5a3d00;
+    background: linear-gradient(180deg, #ffe08a, #e0a92e); box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  }
+  .opt.correct { background: rgba(46,204,113,.28); border-color: #2ecc71; animation: pulse-correct 0.8s ease infinite alternate; }
+  .opt.dim { opacity: .35; }
+  @keyframes pulse-correct { from { box-shadow: 0 0 12px rgba(46,204,113,.4); } to { box-shadow: 0 0 34px rgba(46,204,113,.85); } }
+
+  .fact-box {
+    display: none; margin-top: 1.6rem; max-width: 900px;
+    padding: 1em 1.6em; border-radius: 14px; font-size: clamp(1rem, 2vw, 1.3rem);
+    background: rgba(255,209,102,.12); border: 1px dashed rgba(255,209,102,.55);
+    font-style: italic;
+  }
+  .fact-box.show { display: block; animation: fadein .5s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .q-controls { margin-top: 1.8rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+  /* ---------- player chips ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin-top: 1.4rem; max-width: 1000px; }
+  .chip {
+    cursor: pointer; user-select: none; padding: .55em 1.2em; border-radius: 999px;
+    font-size: clamp(1rem, 2vw, 1.3rem); font-weight: bold;
+    background: rgba(255,255,255,.09); border: 2px solid rgba(255,255,255,.2);
+    transition: all .15s;
+  }
+  .chip.hit { background: linear-gradient(180deg, #ffe08a, #e0a92e); color: #5a3d00; border-color: var(--gold); box-shadow: 0 0 18px rgba(255,209,102,.6); transform: scale(1.08); }
+  .chip .pts { font-size: .75em; opacity: .75; margin-left: .4em; }
+  .chips-label { margin-top: 1.6rem; font-size: clamp(.9rem, 1.8vw, 1.1rem); opacity: .75; letter-spacing: .12em; text-transform: uppercase; }
+
+  /* ---------- scoreboard ---------- */
+  .score-list { width: min(640px, 90vw); display: flex; flex-direction: column; gap: .7rem; margin: 1.4rem 0 2rem; }
+  .score-row {
+    display: flex; align-items: center; gap: 1rem; padding: .7em 1.2em;
+    border-radius: 14px; background: rgba(255,255,255,.07); font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  }
+  .score-row .rank { width: 2em; color: var(--gold); font-weight: bold; }
+  .score-row .name { flex: 1; text-align: left; }
+  .score-row .points { font-weight: bold; }
+  .score-row.moved { animation: rise .7s ease; }
+  @keyframes rise { 0% { transform: translateX(-40px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+  /* ---------- podium ---------- */
+  .podium { display: flex; align-items: flex-end; gap: 1.4vw; margin: 2rem 0 2.4rem; }
+  .podium-step { display: flex; flex-direction: column; align-items: center; gap: .6rem; animation: pop .7s cubic-bezier(.2,1.6,.4,1) backwards; }
+  .podium-step:nth-child(2) { animation-delay: .15s; }
+  .podium-step:nth-child(1) { animation-delay: .45s; }
+  .podium-step:nth-child(3) { animation-delay: .3s; }
+  .podium-medal { font-size: clamp(2rem, 5vw, 3.4rem); }
+  .podium-name { font-size: clamp(1rem, 2.2vw, 1.5rem); font-weight: bold; }
+  .podium-pts { opacity: .8; font-size: clamp(.85rem, 1.8vw, 1.1rem); }
+  .podium-block {
+    width: clamp(90px, 14vw, 190px); border-radius: 14px 14px 0 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.05));
+    border: 2px solid rgba(255,255,255,.25); border-bottom: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(2rem, 5vw, 3.5rem); font-weight: bold; color: var(--gold);
+  }
+  .podium-block.p1 { height: clamp(120px, 22vh, 220px); }
+  .podium-block.p2 { height: clamp(80px, 15vh, 150px); }
+  .podium-block.p3 { height: clamp(60px, 11vh, 110px); }
+  #winner-line { font-size: clamp(1.2rem, 3vw, 2rem); color: var(--gold); margin-bottom: 1rem; }
+
+  /* ---------- misc ---------- */
+  #top-bar { position: fixed; top: 12px; right: 14px; z-index: 10; display: flex; gap: .6rem; }
+  .icon-btn {
+    cursor: pointer; font-size: 1.3rem; width: 46px; height: 46px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
+    display: flex; align-items: center; justify-content: center; transition: background .15s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,.18); }
+
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; display: none; }
+
+  .tree-row { font-size: clamp(2rem, 6vw, 4rem); margin-bottom: 1rem; letter-spacing: .4em; }
+  .twinkle { display: inline-block; animation: twinkle 1.6s ease infinite; }
+  .twinkle:nth-child(2n) { animation-delay: .4s; }
+  .twinkle:nth-child(3n) { animation-delay: .9s; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.85); } }
+
+  .hint { margin-top: 1.6rem; opacity: .55; font-size: .95rem; }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<div id="top-bar">
+  <div class="icon-btn" id="btn-mute" title="Lyd til/fra">🔊</div>
+  <div class="icon-btn" id="btn-fullscreen" title="Fuld skærm">⛶</div>
+</div>
+
+<!-- ============ START ============ -->
+<section class="screen active" id="screen-start">
+  <div class="tree-row">
+    <span class="twinkle">🎄</span><span class="twinkle">⭐</span><span class="twinkle">🔔</span><span class="twinkle">🦌</span><span class="twinkle">✨</span>
+  </div>
+  <h1>Julefrokostquizzen</h1>
+  <p class="subtitle">27 spørgsmål · dansk jul · 80'erne &amp; 90'erne · generel viden med humor</p>
+  <div style="height: 2.4rem"></div>
+  <button class="btn green" id="btn-start">Start quizzen 🎅</button>
+  <p class="hint">Tip: Træk browseren op på fuld skærm (⛶) og sæt lyden på, før I går i gang.</p>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section class="screen" id="screen-setup">
+  <h2>Hvem skal med på holdet? 🎁</h2>
+  <p class="subtitle" style="margin-bottom: .4rem">Skriv alle deltagernes navne (op til 7).</p>
+  <div class="setup-grid" id="setup-grid"></div>
+  <button class="btn gold" id="btn-begin">Lad juleraketten gå! 🚀</button>
+</section>
+
+<!-- ============ CATEGORY SPLASH ============ -->
+<section class="screen" id="screen-category">
+  <div class="cat-badge" id="cat-badge">Runde 1</div>
+  <div class="cat-icon" id="cat-icon">🎄</div>
+  <h1 id="cat-title" style="font-size: clamp(2rem, 5.5vw, 4rem)">Dansk jul</h1>
+</section>
+
+<!-- ============ QUESTION ============ -->
+<section class="screen" id="screen-question">
+  <div class="q-top">
+    <span class="q-category" id="q-category">🎄 Dansk jul</span>
+    <span class="q-count" id="q-count">Spørgsmål 1 af 27</span>
+  </div>
+  <div id="timer-bar-wrap"><div id="timer-bar"></div></div>
+  <div id="timer-num">⏱ 20 sekunder</div>
+  <div class="question-text" id="question-text"></div>
+  <div class="options" id="options"></div>
+  <div class="fact-box" id="fact-box"></div>
+  <div class="chips-label" id="chips-label" style="display:none">Tryk på dem, der svarede rigtigt 👇</div>
+  <div class="chips" id="chips"></div>
+  <div class="q-controls">
+    <button class="btn small green" id="btn-reveal">Lås svar og vis facit 🔒</button>
+    <button class="btn small gold" id="btn-next" style="display:none">Næste spørgsmål ▶</button>
+  </div>
+</section>
+
+<!-- ============ SCOREBOARD ============ -->
+<section class="screen" id="screen-score">
+  <h2 id="score-title">Stillingen 🏅</h2>
+  <div class="score-list" id="score-list"></div>
+  <button class="btn green" id="btn-continue">Videre i quizzen ▶</button>
+</section>
+
+<!-- ============ PODIUM ============ -->
+<section class="screen" id="screen-podium">
+  <h1>🏆 Og vinderen er... 🏆</h1>
+  <div id="winner-line"></div>
+  <div class="podium" id="podium"></div>
+  <div class="chips" id="podium-others"></div>
+  <div style="height: 2rem"></div>
+  <button class="btn" id="btn-restart">Spil igen 🔁</button>
+</section>
+
+<script>
+'use strict';
+
+/* ================================================================
+   DATA
+================================================================ */
+const CATEGORIES = [
+  { id: 'jul', name: 'Dansk jul', icon: '🎄' },
+  { id: 'halvfems', name: "80'erne & 90'erne", icon: '📼' },
+  { id: 'viden', name: 'Generel viden m. humor', icon: '🧠' }
+];
+
+const QUESTIONS = [
+  /* ---------- Dansk jul ---------- */
+  { cat: 'jul', q: 'Hvilken farve har tallene på et klassisk kalenderlys?',
+    opts: ['Rød', 'Blå', 'Guld', 'Neonpink'], a: 0,
+    fact: 'Kalenderlyset blev populært i Danmark i 1930\'erne – og tallene SKAL være røde. Det er næsten lov.' },
+
+  { cat: 'jul', q: 'Under hvilken plante skal man ifølge traditionen kysse?',
+    opts: ['Kristtorn', 'Mistelten', 'Gran', 'Padderok'], a: 1,
+    fact: 'Misteltenen er en halvparasit, der lever af træer. Romantik med en mørk side.' },
+
+  { cat: 'jul', q: 'Hvad kaldes Julemanden i Sverige?',
+    opts: ['Julenissen', 'Jultomten', 'Julebocken', 'Svenske-Santa'], a: 1,
+    fact: 'Jultomten – og han er historisk set en blanding af julemand og gårdnissen.' },
+
+  { cat: 'jul', q: 'Hvad er den klassiske hovedret på mange danske juleborde?',
+    opts: ['Kylling i karry', 'Sushibræt', 'Flæskesteg med svær', 'Pandekager'], a: 2,
+    fact: 'Flæskestegen skal have sprøde svær. Ellers er det officielt en skandale.' },
+
+  { cat: 'jul', q: 'Hvor mange lys har en typisk dansk adventskrans?',
+    opts: ['3', '4', '5', 'Ét kæmpestort'], a: 1,
+    fact: 'Ét pr. søndag i advent – tændt i rækkefølge frem mod 4. søndag.' },
+
+  { cat: 'jul', q: 'Hvad laver man typisk af rester af risengrød?',
+    opts: ['Vafler', 'Iskager', 'Klatkager', 'Pizza'], a: 2,
+    fact: 'Klatkager: grøden blandes med æg og mel og steges gyldne på panden. Mmm.' },
+
+  { cat: 'jul', q: 'Hvor bor Julemanden ifølge den danske tradition?',
+    opts: ['Grønland', 'Nordpolen', 'Finland', 'Rødovre'], a: 0,
+    fact: 'Danmark er et af de få lande, der sender breve til Julemanden i Grønland. Han svarer årligt til ca. 30.000 børn!' },
+
+  { cat: 'jul', q: 'I hvilken ret gemmer man ofte én mandel – og den, der finder den, vinder en gave?',
+    opts: ['Rugbrød', 'Leverpostej', 'Kartoffelsalat', 'Ris à la mande'], a: 3,
+    fact: 'Mandelgaven er århundreder gammel tradition. Chefen for spyttet vinder.' },
+
+  { cat: 'jul', q: 'I hvilken julekalender-serie optrådte nissen Pyrus for første gang?',
+    opts: ['Alletiders jul', 'Bamses jul', 'Nissebanden', 'Magnus og myggen'], a: 0,
+    fact: '"Alletiders jul" fra 1994 på TV 2 – med Jan Linnebjerg som Pyrus.' },
+
+  /* ---------- 80'erne & 90'erne ---------- */
+  { cat: 'halvfems', q: 'I hvilket år faldt Berlinmuren?',
+    opts: ['1985', '1987', '1989', '1991'], a: 2,
+    fact: '9. november 1989 – og der blev slået mønter ud af muren i mere end én forstand.' },
+
+  { cat: 'halvfems', q: 'Hvilket dansk band stod bag "Sleeping My Day Away"?',
+    opts: ['D-A-D', 'Gasolin\'', 'Shu-bi-dua', 'TV-2'], a: 0,
+    fact: 'D-A-D var oprindeligt "Disneyland After Dark" – indtil en musefabrik krævede navneskift.' },
+
+  { cat: 'halvfems', q: 'Hvem spillede Marty McFly i "Tilbage til Fremtiden"?',
+    opts: ['Tom Cruise', 'Michael J. Fox', 'Keanu Reeves', 'Din nabo Søren'], a: 1,
+    fact: 'Michael J. Fox filmede samtidig sitcom-serien "Family Ties" – 10-timersdage i flere måneder.' },
+
+  { cat: 'halvfems', q: 'Hvad betyder "V" i VHS?',
+    opts: ['Victor', 'Video', 'Vibration', 'Vildt'], a: 1,
+    fact: 'Video Home System. "Vil du låne båndet? Så husk at spole tilbage!"' },
+
+  { cat: 'halvfems', q: 'Hvilken håndholdt konsol med grå skærm og Tetris kom på markedet i 1989?',
+    opts: ['Game Gear', 'Nintendo DS', 'Game Boy', 'En liste og en blyant'], a: 2,
+    fact: 'Game Boy overlevede fald, vinterferier og batteriskifte. Ukendt for nutidens skørskårne smartphones.' },
+
+  { cat: 'halvfems', q: 'Hvilket kassetteformat kæmpede VHS mod i 80\'erne?',
+    opts: ['Betamax', 'Blu-ray', 'MiniDisc', 'Kassettebånd (til musik)'], a: 0,
+    fact: 'Sony\'s Betamax tabte formatkrigen, selvom mange sagde det var det bedre system. Historien er uretfærdig.' },
+
+  { cat: 'halvfems', q: 'Hvem vandt Melodi Grand Prix for Danmark i år 2000?',
+    opts: ['Aqua', 'Brødrene Olsen', 'Michael Learns to Rock', 'Whigfield'], a: 1,
+    fact: '"Fly on the Wings of Love" – Danmarks anden Grand Prix-sejr nogensinde.' },
+
+  { cat: 'halvfems', q: 'Hvilken popsanger blev kaldt "King of Pop"?',
+    opts: ['Prince', 'George Michael', 'Michael Jackson', 'Kim Larsen'], a: 2,
+    fact: 'Før MTV ville et sort ansigt ikke sendes i primetime. Michael Jackson ændrede alt det.' },
+
+  { cat: 'halvfems', q: 'Hvilken sneakersmodel med en pumpeknap var "must have" i 90\'erne?',
+    opts: ['Adidas Superstar', 'Converse All Star', 'Nike Cortez', 'Reebok Pump'], a: 3,
+    fact: 'Pump knappen "blæste" skoen op om foden. Fungerede måske ikke – men lød fedt.' },
+
+  /* ---------- Generel viden m. humor ---------- */
+  { cat: 'viden', q: 'Hvilket havdyr har tre hjerter?',
+    opts: ['Hajen', 'Blæksprutten', 'Tunfisken', 'Julemanden efter risengrøden'], a: 1,
+    fact: 'Blæksprutten har også blåt blod. Den er grundlæggende et rumvæsen, der blev væk.' },
+
+  { cat: 'viden', q: 'Hvilken planet kaldes "den røde planet"?',
+    opts: ['Venus', 'Jupiter', 'Mars', 'Månen'], a: 2,
+    fact: 'Månen er forresten slet ikke en planet. Sorry.' },
+
+  { cat: 'viden', q: 'Hvilket af disse dyr kan ikke hoppe?',
+    opts: ['Kanin', 'Kænguru', 'Frø', 'Elefant'], a: 3,
+    fact: 'En elefant har altid mindst ét ben i jorden. Det er dyrelivets tryghedsnarkoman.' },
+
+  { cat: 'viden', q: 'Hvilken "grønsag" er teknisk set en frugt?',
+    opts: ['Gulerod', 'Tomat', 'Kartoffel', 'Løg'], a: 1,
+    fact: 'Botanisk set er en frugt noget, der vokser fra blomsten. Salatbaren er grundlæggende et løgnkabinet.' },
+
+  { cat: 'viden', q: 'Til hvad bruger man FLERE ansigtsmuskler?',
+    opts: ['At smile', 'At surmule', 'At blinke', 'At gabe'], a: 1,
+    fact: 'Ca. 43 muskler til at surmule mod ca. 17 til at smile. Så det er rent fysisk hårdere at være sur.' },
+
+  { cat: 'viden', q: 'Hvor hurtigt bevæger en havesnegl sig typisk?',
+    opts: ['Ca. 1 meter i timen', 'Ca. 10 km/t', 'Ca. lydens hastighed', 'Hurtigere end DHL'], a: 0,
+    fact: 'Sneglen når ca. 1 meter i timen – altså dagen-dag til at krydse en fodgængerovergang.' },
+
+  { cat: 'viden', q: 'Hvilket mineral er bananer særligt rige på?',
+    opts: ['Jern', 'Kalium', 'Calcium', 'Guld (næsten)'], a: 1,
+    fact: 'Kalium er med til at styre nervesignaler. Det er derfor bananer er råd til fest.' },
+
+  { cat: 'viden', q: 'Hvad er verdens største ø?',
+    opts: ['Madagascar', 'Island', 'Grønland', 'Fyn'], a: 2,
+    fact: 'Grønland – ca. 2,2 millioner km². Fyn er dog stadig flottere.' },
+
+  { cat: 'viden', q: 'Hvor mange knogler har et voksent menneske?',
+    opts: ['106', '206', '306', '1337'], a: 1,
+    fact: '206 knogler. Børn har flere (ca. 270) – nogle vokser sammen undervejs.' }
+];
+
+const PLAYER_COLORS = ['#e74c3c', '#3498db', '#2ecc71', '#9b59b6', '#f39c12', '#1abc9c', '#e91e63'];
+const ROUND_TIME = 20;
+
+/* ================================================================
+   AUDIO (Web Audio API – ingen eksterne filer)
+================================================================ */
+const Sound = {
+  ctx: null, muted: false, jingleTimer: null,
+
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+
+  tone(freq, start, dur, type = 'triangle', vol = 0.18) {
+    const ctx = this.ensure(); if (!ctx || this.muted) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, ctx.currentTime + start);
+    g.gain.linearRampToValueAtTime(vol, ctx.currentTime + start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + 0.05);
+  },
+
+  bells(start, dur = 0.5, vol = 0.12) {
+    const ctx = this.ensure(); if (!ctx || this.muted) return;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 5500;
+    const g = ctx.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(ctx.destination);
+    src.start(ctx.currentTime + start);
+  },
+
+  click() {
+    const ctx = this.ensure(); if (!ctx || this.muted) return;
+    this.tone(1100, 0, 0.06, 'square', 0.06);
+  },
+
+  tick() {
+    const ctx = this.ensure(); if (!ctx || this.muted) return;
+    this.tone(880, 0, 0.08, 'square', 0.1);
+    this.bells(0, 0.12, 0.05);
+  },
+
+  correct() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, i) => this.tone(n, i * 0.09, 0.35, 'triangle', 0.2));
+    this.bells(0.05, 0.5, 0.1);
+    this.bells(0.3, 0.5, 0.08);
+  },
+
+  wrong() {
+    this.tone(196, 0, 0.35, 'sawtooth', 0.14);
+    this.tone(155.6, 0.18, 0.45, 'sawtooth', 0.14);
+  },
+
+  reveal() {
+    for (let i = 0; i < 10; i++) this.tone(300 + i * 18, i * 0.06, 0.07, 'square', 0.05);
+  },
+
+  fanfare() {
+    const seq = [[523.25, 0, .25], [523.25, .22, .25], [523.25, .44, .25],
+                 [659.25, .66, .5], [523.25, 1.05, .5], [659.25, 1.5, .5],
+                 [783.99, 1.95, 1.1], [1046.5, 1.95, 1.1]];
+    seq.forEach(([f, s, d]) => { this.tone(f, s, d, 'triangle', 0.22); this.tone(f / 2, s, d, 'sine', 0.12); });
+    this.bells(1.95, 1.0, 0.14);
+    this.bells(2.3, 0.8, 0.1);
+  },
+
+  jingleStep() {
+    /* kort melodi-loopsnus af "Yankee doodle"-agtigt julemotiv */
+    const m = [[659.25, .16], [659.25, .16], [523.25, .16], [659.25, .16], [783.99, .32], [0, .16]];
+    let t = 0;
+    m.forEach(([f, d]) => { if (f) this.tone(f, t, d * 0.95, 'triangle', 0.05); t += d; });
+  },
+
+  startJingle() {
+    this.stopJingle();
+    this.jingleStep();
+    this.jingleTimer = setInterval(() => this.jingleStep(), 5000);
+  },
+
+  stopJingle() { if (this.jingleTimer) { clearInterval(this.jingleTimer); this.jingleTimer = null; } }
+};
+
+/* ================================================================
+   SNOW + CONFETTI
+================================================================ */
+const snowCanvas = document.getElementById('snow');
+const snowCtx = snowCanvas.getContext('2d');
+let flakes = [];
+
+function resizeSnow() {
+  snowCanvas.width = window.innerWidth;
+  snowCanvas.height = window.innerHeight;
+}
+resizeSnow();
+window.addEventListener('resize', resizeSnow);
+
+function initFlakes() {
+  flakes = [];
+  const n = Math.min(140, Math.floor(window.innerWidth / 12));
+  for (let i = 0; i < n; i++) {
+    flakes.push({
+      x: Math.random() * snowCanvas.width,
+      y: Math.random() * snowCanvas.height,
+      r: 1 + Math.random() * 2.8,
+      s: 0.4 + Math.random() * 1.2,
+      w: Math.random() * Math.PI * 2,
+      ws: 0.008 + Math.random() * 0.02
+    });
+  }
+}
+initFlakes();
+
+function drawSnow() {
+  snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+  snowCtx.fillStyle = 'rgba(255,255,255,0.85)';
+  for (const f of flakes) {
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fill();
+    f.y += f.s;
+    f.w += f.ws;
+    f.x += Math.sin(f.w) * 0.6;
+    if (f.y > snowCanvas.height + 5) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+  }
+  requestAnimationFrame(drawSnow);
+}
+drawSnow();
+
+const confCanvas = document.getElementById('confetti');
+const confCtx = confCanvas.getContext('2d');
+let confetti = [];
+
+function resizeConf() {
+  confCanvas.width = window.innerWidth;
+  confCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeConf);
+
+function startConfetti() {
+  resizeConf();
+  confCanvas.style.display = 'block';
+  confetti = [];
+  const colors = ['#e74c3c', '#2ecc71', '#ffd166', '#3498db', '#9b59b6', '#e91e63', '#fff8ec'];
+  for (let i = 0; i < 220; i++) {
+    confetti.push({
+      x: Math.random() * confCanvas.width,
+      y: -20 - Math.random() * confCanvas.height * 0.5,
+      w: 6 + Math.random() * 8, h: 8 + Math.random() * 10,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      vy: 2 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+      rot: Math.random() * Math.PI * 2, vr: -0.12 + Math.random() * 0.24
+    });
+  }
+}
+
+function drawConfetti() {
+  if (confCanvas.style.display !== 'block') return;
+  confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+  for (const c of confetti) {
+    confCtx.save();
+    confCtx.translate(c.x, c.y);
+    confCtx.rotate(c.rot);
+    confCtx.fillStyle = c.c;
+    confCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    confCtx.restore();
+    c.y += c.vy; c.x += c.vx; c.rot += c.vr;
+    if (c.y > confCanvas.height + 20) { c.y = -20; c.x = Math.random() * confCanvas.width; }
+  }
+  requestAnimationFrame(drawConfetti);
+}
+drawConfetti();
+
+/* ================================================================
+   GAME STATE
+================================================================ */
+const $ = id => document.getElementById(id);
+const screens = ['screen-start', 'screen-setup', 'screen-category', 'screen-question', 'screen-score', 'screen-podium'];
+
+const state = {
+  players: [],
+  deck: [],
+  qIndex: 0,
+  roundPoints: 0,
+  revealed: false,
+  timerId: null,
+  timeLeft: ROUND_TIME,
+  lockedAt: ROUND_TIME
+};
+
+function showScreen(id) {
+  screens.forEach(s => $(s).classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ---------- setup ---------- */
+function buildSetup() {
+  const grid = $('setup-grid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const row = document.createElement('div');
+    row.className = 'player-row';
+    const dot = document.createElement('div');
+    dot.className = 'player-dot';
+    dot.style.background = PLAYER_COLORS[i];
+    const input = document.createElement('input');
+    input.maxLength = 18;
+    input.placeholder = 'Deltager ' + (i + 1) + (i < 4 ? '' : ' (valgfri)');
+    input.dataset.idx = i;
+    row.appendChild(dot); row.appendChild(input);
+    grid.appendChild(row);
+  }
+}
+
+function collectPlayers() {
+  const inputs = document.querySelectorAll('#setup-grid input');
+  const players = [];
+  inputs.forEach(inp => {
+    const name = inp.value.trim();
+    if (name) players.push({ name, points: 0, color: PLAYER_COLORS[+inp.dataset.idx] });
+  });
+  return players;
+}
+
+/* ---------- category splash ---------- */
+function showCategorySplash(cat, onDone) {
+  $('cat-badge').textContent = cat.badge;
+  $('cat-icon').textContent = cat.icon;
+  $('cat-title').textContent = cat.name;
+  showScreen('screen-category');
+  Sound.bells(0, 0.8, 0.12);
+  Sound.tone(523.25, 0.1, 0.4); Sound.tone(659.25, 0.25, 0.4); Sound.tone(783.99, 0.4, 0.6);
+  setTimeout(onDone, 2600);
+}
+
+/* ---------- question flow ---------- */
+function showQuestion() {
+  const item = state.deck[state.qIndex];
+  const cat = CATEGORIES.find(c => c.id === item.cat);
+  state.roundPoints = 0;
+  state.revealed = false;
+  state.timeLeft = ROUND_TIME;
+  state.lockedAt = ROUND_TIME;
+
+  $('q-category').textContent = cat.icon + ' ' + cat.name;
+  $('q-count').textContent = 'Spørgsmål ' + (state.qIndex + 1) + ' af ' + state.deck.length;
+  $('question-text').textContent = item.q;
+  $('fact-box').classList.remove('show');
+  $('fact-box').textContent = '💡 ' + item.fact;
+  $('chips').innerHTML = '';
+  $('chips-label').style.display = 'none';
+  $('btn-next').style.display = 'none';
+  $('btn-reveal').style.display = '';
+
+  const optsEl = $('options');
+  optsEl.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  item.opts.forEach((text, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.id = 'opt-' + i;
+    const l = document.createElement('span');
+    l.className = 'letter'; l.textContent = letters[i];
+    const t = document.createElement('span');
+    t.textContent = text;
+    div.appendChild(l); div.appendChild(t);
+    optsEl.appendChild(div);
+  });
+
+  showScreen('screen-question');
+  updateTimer();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timerId);
+  const bar = $('timer-bar');
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  void bar.offsetWidth;
+  bar.style.transition = 'width .95s linear';
+
+  state.timerId = setInterval(() => {
+    state.timeLeft -= 1;
+    updateTimer();
+    if (state.timeLeft <= 5 && state.timeLeft > 0) Sound.tick();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerId);
+      if (!state.revealed) revealAnswer(true);
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  $('timer-num').textContent = state.timeLeft > 0 ? '⏱ ' + state.timeLeft + ' sekunder' : '⏱ Tid er gået!';
+}
+
+function revealAnswer(timedOut) {
+  if (state.revealed) return;
+  state.revealed = true;
+  clearInterval(state.timerId);
+  state.lockedAt = Math.max(state.timeLeft, 0);
+
+  const item = state.deck[state.qIndex];
+  Sound.reveal();
+
+  setTimeout(() => {
+    item.opts.forEach((_, i) => {
+      const el = $('opt-' + i);
+      if (i === item.a) el.classList.add('correct');
+      else el.classList.add('dim');
+    });
+    $('fact-box').classList.add('show');
+
+    if (timedOut) {
+      Sound.wrong();
+      $('question-text').textContent = item.q + '  (Tiden løb ud! 😬)';
+      state.roundPoints = 0;
+    } else {
+      Sound.correct();
+      state.roundPoints = 1000 + Math.round(500 * state.lockedAt / ROUND_TIME);
+    }
+
+    /* player chips */
+    const chips = $('chips');
+    chips.innerHTML = '';
+    state.players.forEach(p => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = p.name + (state.roundPoints > 0 ? '<span class="pts">+' + state.roundPoints + '</span>' : '');
+      chip.onclick = () => {
+        if (state.roundPoints <= 0) return;
+        if (chip.classList.toggle('hit')) {
+          if (!chip.dataset.done) {
+            chip.dataset.done = '1';
+            p.points += state.roundPoints;
+            Sound.bells(0, 0.3, 0.08);
+          }
+        } else {
+          if (chip.dataset.done) {
+            delete chip.dataset.done;
+            p.points -= state.roundPoints;
+          }
+        }
+      };
+      chips.appendChild(chip);
+    });
+    if (state.roundPoints > 0) $('chips-label').style.display = '';
+
+    $('btn-reveal').style.display = 'none';
+    $('btn-next').style.display = '';
+  }, 900);
+}
+
+/* ---------- scoreboard ---------- */
+function showScoreboard() {
+  const sorted = state.players.slice().sort((a, b) => b.points - a.points);
+  const list = $('score-list');
+  list.innerHTML = '';
+  const medals = ['🥇', '🥈', '🥉'];
+  sorted.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'score-row moved';
+    row.style.animationDelay = (i * 0.08) + 's';
+    const rank = document.createElement('span');
+    rank.className = 'rank';
+    rank.textContent = i < 3 ? medals[i] : (i + 1) + '.';
+    const dot = document.createElement('span');
+    dot.className = 'player-dot';
+    dot.style.background = p.color;
+    const name = document.createElement('span');
+    name.className = 'name'; name.textContent = p.name;
+    const pts = document.createElement('span');
+    pts.className = 'points'; pts.textContent = p.points + ' pkt';
+    row.appendChild(rank); row.appendChild(dot); row.appendChild(name); row.appendChild(pts);
+    list.appendChild(row);
+  });
+
+  const last = state.qIndex >= state.deck.length - 1;
+  $('score-title').textContent = last ? 'Sidste stilling 🎬' : 'Stillingen 🏅';
+  $('btn-continue').textContent = last ? 'Til podiet 🏆' : 'Videre i quizzen ▶';
+  showScreen('screen-score');
+  Sound.bells(0, 0.6, 0.1);
+}
+
+/* ---------- podium ---------- */
+function showPodium() {
+  const sorted = state.players.slice().sort((a, b) => b.points - a.points);
+  const top = sorted.slice(0, 3);
+  const rest = sorted.slice(3);
+
+  const pod = $('podium');
+  pod.innerHTML = '';
+  const order = [top[1], top[0], top[2]];
+  const classes = ['p2', 'p1', 'p3'];
+  const medals = ['🥈', '🥇', '🥉'];
+  order.forEach((p, i) => {
+    if (!p) return;
+    const step = document.createElement('div');
+    step.className = 'podium-step';
+    const medal = document.createElement('div');
+    medal.className = 'podium-medal'; medal.textContent = medals[i];
+    const name = document.createElement('div');
+    name.className = 'podium-name'; name.textContent = p.name;
+    const pts = document.createElement('div');
+    pts.className = 'podium-pts'; pts.textContent = p.points + ' pkt';
+    const block = document.createElement('div');
+    block.className = 'podium-block ' + classes[i];
+    block.textContent = i === 1 ? '1' : (i === 0 ? '2' : '3');
+    step.appendChild(medal); step.appendChild(name); step.appendChild(pts); step.appendChild(block);
+    pod.appendChild(step);
+  });
+
+  const others = $('podium-others');
+  others.innerHTML = '';
+  rest.forEach((p, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.style.cursor = 'default';
+    chip.textContent = (i + 4) + '. ' + p.name + ' · ' + p.points + ' pkt';
+    others.appendChild(chip);
+  });
+
+  $('winner-line').textContent = top[0] ? '🎉 ' + top[0].name + ' er årets julehjerne! 🎉' : '';
+
+  showScreen('screen-podium');
+  startConfetti();
+  Sound.fanfare();
+}
+
+/* ================================================================
+   FLOW CONTROL
+================================================================ */
+function startQuiz() {
+  state.players = collectPlayers();
+  if (state.players.length === 0) {
+    alert('Skriv mindst ét navn! 🙂');
+    return;
+  }
+  state.deck = shuffle(QUESTIONS);
+  state.qIndex = 0;
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (state.qIndex >= state.deck.length) {
+    showScoreboard();
+    return;
+  }
+  const item = state.deck[state.qIndex];
+  const cat = CATEGORIES.find(c => c.id === item.cat);
+  const isFirstOfCat = state.qIndex === 0 || state.deck[state.qIndex - 1].cat !== item.cat;
+
+  if (isFirstOfCat) {
+    const catIndex = CATEGORIES.findIndex(c => c.id === item.cat);
+    showCategorySplash({ ...cat, badge: 'Runde ' + (catIndex + 1) + ' af 3' }, () => {
+      showQuestion();
+      Sound.startJingle();
+    });
+  } else {
+    showQuestion();
+    Sound.startJingle();
+  }
+}
+
+/* ================================================================
+   EVENTS
+================================================================ */
+$('btn-start').onclick = () => {
+  Sound.ensure();
+  Sound.bells(0, 0.6, 0.1);
+  buildSetup();
+  showScreen('screen-setup');
+};
+
+$('btn-begin').onclick = () => startQuiz();
+
+$('btn-reveal').onclick = () => {
+  if (state.revealed) return;
+  Sound.ensure();
+  revealAnswer(false);
+};
+
+$('btn-next').onclick = () => {
+  state.qIndex += 1;
+  if (state.qIndex >= state.deck.length) {
+    showScoreboard();
+  } else {
+    nextQuestion();
+  }
+};
+
+$('btn-continue').onclick = () => {
+  if (state.qIndex >= state.deck.length - 1) {
+    showPodium();
+  } else {
+    nextQuestion();
+  }
+};
+
+$('btn-restart').onclick = () => {
+  confCanvas.style.display = 'none';
+  Sound.stopJingle();
+  buildSetup();
+  showScreen('screen-setup');
+};
+
+$('btn-mute').onclick = function () {
+  Sound.muted = !Sound.muted;
+  this.textContent = Sound.muted ? '🔇' : '🔊';
+  if (Sound.muted) Sound.stopJingle();
+  else Sound.startJingle();
+};
+
+$('btn-fullscreen').onclick = () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen();
+  }
+};
+
+document.addEventListener('keydown', (e) => {
+  if ($('screen-question').classList.contains('active')) {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!state.revealed) $('btn-reveal').click();
+      else $('btn-next').click();
+    }
+  } else if ($('screen-score').classList.contains('active') && e.code === 'Space') {
+    e.preventDefault();
+    $('btn-continue').click();
+  }
+});
+</script>
+</body>
+</html>
