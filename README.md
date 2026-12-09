@@ -50,12 +50,15 @@ En enkelt selvstændig fil (`index.html`) — ingen installation, ingen internet
 3. Tryk **⛶** for fuld skærm og **🔊** for at slå lyden til
 4. Indtast deltagernes navne og tryk **Lad juleraketten gå!**
 
-## Indhold (begge udgaver)
+## Indhold (mobiludgaven)
 
-- 27 spørgsmål i 3 runder: Dansk jul 🎄 · 80'erne & 90'erne 📼 · Generel viden med humor 🧠
-- 20 sekunders timer med hastighedsbonus (1000–1500 point)
-- Jingle-lyde, klokker og fanfare (alt genereret i browseren)
-- Løbende scoreboard og vinderpodium med konfetti
+- 15 spørgsmål med sværere fælder, mere julefrokosthumor og tre tydelige runder
+- Tre musikvideoer vises på værts-skærmen med afspilningsknap og YouTube-lydlink som fallback
+- Deltager- og facitvisning med rolige, lyse svarkort og quizzen egne julefarver
+- 20 sekunders svartid som udgangspunkt og 60 sekunder til musikvideoer; hastighedsbonus på rigtige svar
+- Live-stilling, podium, konfetti og julelyde
+
+**Musikklippene kræver internet på værts-laptoppen.** Quizzen og telefonernes svar kører fortsat via den lokale server og samme WiFi. Offline-udgaven er uændret.
 
 ## Værtsrolle (offline-udgaven)
 

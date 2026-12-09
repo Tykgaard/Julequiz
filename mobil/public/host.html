@@ -80,7 +80,15 @@
   #timer-wrap { width: min(1100px, 94vw); height: 14px; border-radius: 999px; background: rgba(255,255,255,.12); margin: 1rem 0; overflow: hidden; }
   #timer-bar { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #27915a, var(--gold) 70%, var(--red)); }
 
-  .question-text { font-size: clamp(1.4rem, 3.6vw, 2.6rem); line-height: 1.25; margin: .4rem 0 1.6rem; max-width: 1100px; }
+  .question-text { font-size: clamp(1.4rem, 3.6vw, 2.6rem); line-height: 1.25; margin: .4rem 0 1rem; max-width: 1100px; }
+  .media-panel { width: min(660px, 86vw); margin: 0 auto 1rem; }
+  .media-label { color: var(--gold); margin-bottom: .45rem; font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; }
+  .media-note { margin-top: .45rem; opacity: .78; font-size: .9rem; }
+  .media-panel video { display: block; width: 100%; max-height: 34vh; aspect-ratio: 16 / 9; border: 2px solid rgba(255,209,102,.6); border-radius: 16px; background: #000; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
+  .media-credit { margin-top:.4rem; opacity:.68; font: .78rem Arial,sans-serif; }
+  .chain-line { margin:.18em 0; }
+  .chain-line.bridge { color:#fff1c8; }
+  .chain-line.final { color:var(--gold); font-weight:bold; margin-top:.5em; }
 
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: min(1100px, 94vw); }
   .tile {
@@ -89,10 +97,19 @@
     color: #fff; transition: transform .12s, opacity .2s;
   }
   .tile .shape { font-size: 1.5em; line-height: 1; }
-  .tile.t0 { background: #e21b3c; } .tile.t1 { background: #1368ce; }
-  .tile.t2 { background: #d89e00; } .tile.t3 { background: #26890c; }
   .tile.correct { outline: 5px solid var(--gold); animation: pulse .7s ease infinite alternate; }
   .tile.dim { opacity: .3; }
+  /* Værts-skærmen bruger quizzen egne julefarver — ikke fire Kahoot-farver */
+  .tile.t0, .tile.t1, .tile.t2, .tile.t3 {
+    color: #17362b; background: linear-gradient(180deg, #fffdf6, #eee8d7);
+    border: 1px solid rgba(255,255,255,.62); box-shadow: 0 7px 18px rgba(0,0,0,.2);
+  }
+  .tile .shape { width: 2em; height: 2em; display: grid; place-items: center; border-radius: 12px; background: #e4dcc6; color: #42604c; font-size: .9em; font-weight: 900; }
+  .tile.correct { color: #143b28; background: linear-gradient(135deg, #e3f5e7, #d4ebd8); border: 2px solid #8bc59b; outline: none; }
+  .tile.correct .shape { color: #fff; background: #347652; }
+  .tile.dim { opacity: .52; }
+  .media-open { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; margin-top: .65rem; padding: .7rem 1.15rem; border-radius: 999px; background: linear-gradient(180deg,#ffe08a,#e0a92e); color: #493300; font-weight: bold; text-decoration: none; box-shadow: 0 4px 0 #9a7414; }
+  .media-open:hover { filter: brightness(1.08); }
   @keyframes pulse { from { box-shadow: 0 0 10px rgba(255,209,102,.4); } to { box-shadow: 0 0 30px rgba(255,209,102,.9); } }
 
   .answered-count { margin-top: 1.4rem; font-size: clamp(1.1rem, 2.4vw, 1.6rem); color: var(--gold); }
@@ -178,6 +195,7 @@
   </div>
   <div id="timer-wrap"><div id="timer-bar"></div></div>
   <div class="question-text" id="question-text"></div>
+  <div class="media-panel" id="question-media" style="display:none"></div>
   <div class="tiles" id="tiles"></div>
   <div class="answered-count" id="answered-count"></div>
   <div class="q-controls">
@@ -2629,7 +2647,7 @@ const Sound = {
 /* ==================== TILSTAND ==================== */
 const $ = id => document.getElementById(id);
 const screens = ['screen-lobby', 'screen-category', 'screen-question', 'screen-reveal', 'screen-scoreboard', 'screen-podium'];
-const SHAPES = ['▲', '◆', '●', '■'];
+const SHAPES = ['A', 'B', 'C', 'D'];
 
 let offset = 0;               // serverTime - localTime
 let prev = { phase: null, joined: 0, answered: 0 };
@@ -2704,12 +2722,83 @@ function renderLobby(s, joined) {
   });
 }
 
+function renderChain(target, chain, fallback) {
+  target.replaceChildren();
+  if (!Array.isArray(chain) || !chain.length) { target.textContent = fallback || ''; return; }
+  const tokens = sentence => Array.from(sentence.matchAll(/[\p{L}\d’'-]+/gu));
+  chain.forEach((sentence, i) => {
+    const line = document.createElement('div');
+    line.className = 'chain-line' + (i ? ' bridge' : '') + (i === chain.length - 1 ? ' final' : '');
+    const current = tokens(sentence);
+    const prev = i ? tokens(chain[i - 1]) : [];
+    const next = i < chain.length - 1 ? tokens(chain[i + 1]) : [];
+    const marks = [];
+    if (i && prev.length && current.length && prev[prev.length - 1][0].toLowerCase() === current[0][0].toLowerCase())
+      marks.push([current[0].index, current[0].index + current[0][0].length]);
+    if (next.length && current.length && current[current.length - 1][0].toLowerCase() === next[0][0].toLowerCase())
+      marks.push([current[current.length - 1].index, current[current.length - 1].index + current[current.length - 1][0].length]);
+    marks.sort((a, b) => a[0] - b[0]);
+    let cursor = 0;
+    for (const [from, to] of marks) {
+      if (from < cursor) continue;
+      line.appendChild(document.createTextNode(sentence.slice(cursor, from)));
+      const strong = document.createElement('strong');
+      strong.textContent = sentence.slice(from, to);
+      line.appendChild(strong);
+      cursor = to;
+    }
+    line.appendChild(document.createTextNode(sentence.slice(cursor)));
+    target.appendChild(line);
+  });
+}
+
+function renderMedia(q, qIndex) {
+  const panel = $('question-media');
+  const key = String(qIndex);
+  if (!q.media) { panel.replaceChildren(); panel.style.display = 'none'; delete panel.dataset.q; return; }
+  if (panel.dataset.q === key) return;
+  panel.dataset.q = key;
+  panel.replaceChildren();
+  const label = document.createElement('div');
+  label.className = 'media-label';
+  label.textContent = q.media.label || 'Videoklip';
+  const video = document.createElement('video');
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  video.setAttribute('aria-label', q.media.label || 'Videoklip');
+  const source = document.createElement('source');
+  source.src = q.media.src;
+  source.type = 'video/webm';
+  video.appendChild(source);
+  const note = document.createElement('div');
+  note.className = 'media-note';
+  note.textContent = 'Afspil klippet her på værts-skærmen. Spørgsmålet bliver stående, mens I ser med.';
+  const credit = document.createElement('div');
+  credit.className = 'media-credit';
+  credit.textContent = 'Klip: ' + (q.media.attribution || 'Wikimedia Commons');
+  const sourceLink = document.createElement('a');
+  sourceLink.href = q.media.source;
+  sourceLink.target = '_blank';
+  sourceLink.rel = 'noopener noreferrer';
+  sourceLink.textContent = 'Kilde og licens';
+  sourceLink.style.color = 'inherit';
+  sourceLink.style.marginLeft = '.5em';
+  credit.appendChild(sourceLink);
+  video.addEventListener('error', () => {
+    note.textContent = 'Videoen kunne ikke indlæses. Kontrollér internetforbindelsen, og brug afspilningsknappen igen.';
+  });
+  panel.append(label, video, note, credit);
+  panel.style.display = 'block';
+}
+
 function renderQuestion(s, joined, answered) {
   showScreen('screen-question');
   const q = s.question;
   $('q-category').textContent = q.catIcon + ' ' + q.catName;
   $('q-count').textContent = 'Spørgsmål ' + (s.qIndex + 1) + ' af ' + s.total;
-  $('question-text').textContent = q.q;
+  renderChain($('question-text'), q.chain, q.q);
+  renderMedia(q, s.qIndex);
 
   const tiles = $('tiles');
   if (tiles.children.length !== 4 || tiles.dataset.q !== s.qIndex + '') {
@@ -2739,7 +2828,9 @@ function renderReveal(s, answered) {
   showScreen('screen-reveal');
   const q = s.question;
   $('r-category').textContent = q.catIcon + ' ' + q.catName + ' · facit';
-  $('r-question').textContent = q.q;
+  renderChain($('r-question'), q.chain, q.q);
+  const mediaPanel = $('question-media');
+  mediaPanel.replaceChildren(); mediaPanel.style.display = 'none'; delete mediaPanel.dataset.q;
 
   const tiles = $('r-tiles');
   tiles.innerHTML = '';
