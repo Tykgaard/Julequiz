@@ -245,11 +245,13 @@ async function answer(choice) {
 /* ---------- SSE ---------- */
 function connect() {
   const es = new EventSource('/api/events?role=player');
-  es.onmessage = (e) => {
+  const onState = (e) => {
     const s = JSON.parse(e.data);
     offset = s.serverTime - Date.now();
     render(s);
   };
+  es.onmessage = onState;
+  es.addEventListener('state', onState);
   es.onerror = () => { /* EventSource genopretter selv */ };
 }
 connect();

@@ -2645,11 +2645,13 @@ function showScreen(id) {
 const es = new EventSource('/api/events?role=host');
 es.onopen = () => { $('conn-status').textContent = '🟢 Forbundet'; };
 es.onerror = () => { $('conn-status').textContent = '🔴 Mister forbindelsen...'; };
-es.onmessage = (e) => {
+const onHostState = (e) => {
   const s = JSON.parse(e.data);
   offset = s.serverTime - Date.now();
   render(s);
 };
+es.onmessage = onHostState;
+es.addEventListener('state', onHostState);
 
 /* ==================== RENDER ==================== */
 function render(s) {
