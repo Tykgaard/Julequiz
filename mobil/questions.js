@@ -19,7 +19,7 @@ const QUESTIONS = [
       'Amazonas er både navnet på en flod og på den enorme regnskov. Hvad kaldes regnskoven?'
     ],
     opts: ['Amazonas', 'Congos regnskov', 'Daintree', 'Borneos regnskov'], a: 0,
-    fact: 'Amazonas er verdens største tropiske regnskov. Den dækker et område på størrelse med omtrent 17 Danmarker.' },
+    fact: 'Amazonas er verdens største tropiske regnskov og strækker sig gennem flere lande i Sydamerika.' },
 
   { cat: 'jul',
     chain: [
@@ -83,7 +83,7 @@ const QUESTIONS = [
     opts: ['Mars', 'Jorden', 'Solen', 'Venus'], a: 1,
     fact: 'Klippet viser Jorden gå ned bag Månens horisont, filmet af astronaut Reid Wiseman under Artemis II.',
     seconds: 60,
-    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Only%20one%20chance%20in%20this%20lifetime.webm', label: 'Videoklip · Jorden set fra Månen', attribution: 'Reid Wiseman / NASA · CC0', source: 'https://commons.wikimedia.org/wiki/File:Only_one_chance_in_this_lifetime.webm' } },
+    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Only%20one%20chance%20in%20this%20lifetime.webm', label: 'Videoklip · Jorden set fra Månen', attribution: 'Reid Wiseman / NASA · Public domain (US)', source: 'https://commons.wikimedia.org/wiki/File:Only_one_chance_in_this_lifetime.webm' } },
 
   { cat: 'hits',
     chain: [
@@ -119,7 +119,7 @@ const QUESTIONS = [
     opts: ['Danmark', 'Tyskland', 'Italien', 'Norge'], a: 1,
     fact: 'Det pyntede juletræ forbindes især med Tyskland, hvor skikken blev udbredt i 1500-tallet.',
     seconds: 60,
-    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Christmas%20Tree%20-%20Spinning%20Spiral%20Sparkly%20Gold.webm', label: 'Videoklip · Juletræ i guld', attribution: 'BitwiseCreative · CC BY 3.0', source: 'https://commons.wikimedia.org/wiki/File:Christmas_Tree_-_Spinning_Spiral_Sparkly_Gold.webm' } },
+    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Christmas%20Tree%20-%20Spinning%20Spiral%20Sparkly%20Gold.webm', label: 'Videoklip · Juletræ i guld', attribution: 'BitwiseCreative · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Christmas_Tree_-_Spinning_Spiral_Sparkly_Gold.webm' } },
 
   { cat: 'finale',
     chain: [
@@ -136,7 +136,8 @@ const QUESTIONS = [
       'En stjerne kan toppe træet.',
       'Træet kan stå under en stjerneklar himmel.',
       'Himmel rummer himmellegemer som stjerner og planeter.',
-      'Planeter kredser om stjerner. Jorden kredser om Solen. Hvad hedder den nærmeste stjerne efter Solen?'
+      'Planeter kredser om stjerner, og vores planet kredser om Solen.',
+      'Solen er den nærmeste stjerne; hvad hedder den næstnærmeste?'
     ],
     opts: ['Sirius', 'Betelgeuse', 'Proxima Centauri', 'Polaris'], a: 2,
     fact: 'Proxima Centauri er den nærmeste stjerne efter Solen, godt fire lysår væk.' },
