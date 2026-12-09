@@ -12,77 +12,81 @@
 ================================================================ */
 
 const CATEGORIES = [
-  { id: 'jul', name: 'Danske juletraditioner', icon: '🎄' },
-  { id: 'hits', name: 'Julehits & nostalgi', icon: '🎧' },
-  { id: 'finale', name: 'Finale: hurtig & skæv', icon: '✨' }
+  { id: 'jul', name: 'Julens små fælder', icon: '🎄' },
+  { id: 'hits', name: 'Hits, hovsa & høj volumen', icon: '🎧' },
+  { id: 'finale', name: 'Den sidste snaps', icon: '🥃' }
 ];
 
 const QUESTIONS = [
-  /* ---------- Danske juletraditioner ---------- */
-  { cat: 'jul', q: 'Hvornår fejrer de fleste danskere juleaften?',
-    opts: ['23. december', '24. december', '25. december', 'Første søndag i advent'], a: 1,
-    fact: 'I Danmark samles mange om juletræ, and eller flæskesteg og gaver den 24. december.' },
+  /* ---------- Julens små fælder ---------- */
+  { cat: 'jul', q: 'Hvem skrev teksten til “Højt fra træets grønne top” — Danmarks mest velorganiserede slagsmål om julepynt?',
+    opts: ['B.S. Ingemann', 'Peter Faber', 'H.C. Andersen', 'N.F.S. Grundtvig'], a: 1,
+    fact: 'Peter Faber skrev sangen i 1847. Den perfekte lydkulisse til at diskutere, om stjernen hænger lige.' },
 
-  { cat: 'jul', q: 'Hvad gemmer man traditionelt i risalamanden?',
-    opts: ['En hel hasselnød', 'En mandel', 'En kaffebønne', 'En lille sukkerstok'], a: 1,
-    fact: 'Den, der finder mandlen, får ofte mandelgaven — eller æren af at holde pokerfjæset længst.' },
+  { cat: 'jul', q: 'Gävlebocken — den gigantiske svenske julebuk — blev rejst første gang i hvilket år?',
+    opts: ['1963', '1966', '1971', '1974'], a: 1,
+    fact: 'Siden 1966 har Gävle rejst en halmbuk på omkring 13 meter. Dens årlige overlevelse er næsten en cliffhanger.' },
 
-  { cat: 'jul', q: 'Hvor mange lys er der normalt på en adventskrans?',
-    opts: ['To', 'Tre', 'Fire', 'Fem'], a: 2,
-    fact: 'Ét lys for hver søndag i advent. Nogle tænder dem alle på én gang — men det er en anden quiz.' },
+  { cat: 'jul', q: 'Det svenske ord “glögg” kommer af “glödgat vin”. Hvad betyder det omtrent?',
+    opts: ['Krydret vin', 'Opvarmet vin', 'Sødet vin', 'Gæret vin'], a: 1,
+    fact: '“Glödga” betyder at varme eller gløde. Med andre ord: vin med vinterjakke på.' },
 
-  { cat: 'jul', q: 'Hvilken tv-nisse debuterede i julekalenderen Alletiders Jul?',
-    opts: ['Pyrus', 'Tinka', 'Nissebanden', 'Pelle Pilot'], a: 0,
-    fact: 'Alletiders Jul blev vist på TV 2 i 1994, og Jan Linnebjerg spillede Pyrus.' },
+  { cat: 'jul', q: 'Den første kendte adventskrans med lys blev lavet i 1839. I hvilket land?',
+    opts: ['Danmark', 'Tyskland', 'Sverige', 'Østrig'], a: 1,
+    fact: 'Johann Hinrich Wichern lavede den i Hamborg. Originalen havde så mange lys, at den lignede en mindre brandøvelse.' },
 
-  { cat: 'jul', q: 'Hvilket land forbindes især med den store halm-julebuk i Gävle?',
-    opts: ['Norge', 'Sverige', 'Island', 'Tyskland'], a: 1,
-    fact: 'Gävlebocken er blevet rejst i den svenske by Gävle siden 1966. Dens skæbne følges næsten som en sportsbegivenhed.' },
+  { cat: 'jul', q: '“Stille Nacht” blev sunget første gang juleaften i hvilket år?',
+    opts: ['1798', '1818', '1838', '1858'], a: 1,
+    fact: 'Den havde premiere i Oberndorf i Østrig i 1818 — ledsaget af guitar, fordi kirkens orgel var ude af drift.' },
 
-  /* ---------- Julehits & nostalgi ---------- */
-  { cat: 'hits', q: 'Lyt til klippet: Hvilken britisk duo står bag Last Christmas?',
-    opts: ['Pet Shop Boys', 'Wham!', 'Eurythmics', 'Tears for Fears'], a: 1,
-    fact: 'Wham! udgav Last Christmas i 1984. George Michael skrev og producerede sangen.',
-    seconds: 35, media: { id: 'E8gmARGvPlI', label: 'Musikklip · spil introen', start: 25, end: 37 } },
+  /* ---------- Hits, hovsa & høj volumen ---------- */
+  { cat: 'hits', q: 'Se musikvideoen: Hvilket schweizisk skisportssted lagde sne til Whams Last Christmas?',
+    opts: ['Zermatt', 'Saas-Fee', 'Davos', 'Verbier'], a: 1,
+    fact: 'Videoen blev optaget i Saas-Fee i 1984. George Michael har muligvis gjort mere for byens vinterturisme end en snekanon.',
+    seconds: 40, media: { id: 'E8gmARGvPlI', label: 'Musikvideo · Wham!', start: 25, end: 37 } },
 
-  { cat: 'hits', q: 'Hvem spiller Kevin McCallister i Alene Hjemme?',
-    opts: ['Macaulay Culkin', 'Elijah Wood', 'Joseph Gordon-Levitt', 'Daniel Radcliffe'], a: 0,
-    fact: 'Filmen udkom i 1990. Macaulay Culkin var 10 år, da den havde premiere.' },
+  { cat: 'hits', q: 'Dancing Queen ligger på hvilket ABBA-album? Du får lov at nynne, men ikke at google.',
+    opts: ['Arrival', 'Voulez-Vous', 'The Album', 'Super Trouper'], a: 0,
+    fact: 'Arrival udkom i 1976. Omslaget med ABBA i helikopteren er blevet et af pophistoriens mest genkendelige.' },
 
-  { cat: 'hits', q: 'Lyt til klippet: Hvilken svensk gruppe synger Dancing Queen?',
-    opts: ['Roxette', 'Ace of Base', 'ABBA', 'A*Teens'], a: 2,
-    fact: 'Dancing Queen udkom i 1976 og blev ABBAs eneste nummer ét på den amerikanske Billboard Hot 100.',
-    seconds: 35, media: { id: 'xFrGuyw1V8s', label: 'Musikklip · spil introen', start: 20, end: 32 } },
+  { cat: 'hits', q: 'Se musikvideoen: Hvilken producer stod bag Michael Jacksons album Thriller?',
+    opts: ['Quincy Jones', 'Nile Rodgers', 'Phil Spector', 'Brian Eno'], a: 0,
+    fact: 'Quincy Jones producerede også Off the Wall og Bad. Han var med andre ord lidt mere end ham, der trykkede på play.',
+    seconds: 40, media: { id: 'Zi_XLOBDo_Y', label: 'Musikvideo · Michael Jackson', start: 10, end: 22 } },
 
-  { cat: 'hits', q: 'Hvilket dansk band udgav Barbie Girl i 1997?',
-    opts: ['Me & My', 'Aqua', 'Cartoons', 'Daze'], a: 1,
-    fact: 'Aqua blev et internationalt popfænomen — og Barbie Girl blev et kæmpe hit i sommeren 1997.' },
+  { cat: 'hits', q: 'Den allerførste musikvideo på MTV var ikke Billie Jean. Hvilken sang åbnede kanalen i 1981?',
+    opts: ['Video Killed the Radio Star', 'Take on Me', 'Money for Nothing', 'Sweet Dreams'], a: 0,
+    fact: 'The Buggles åbnede MTV 1. august 1981. Videoen havde allerede forudsagt, at radioen skulle få en hård tid.' },
 
-  { cat: 'hits', q: 'Lyt til klippet: Hvem synger Billie Jean?',
-    opts: ['Prince', 'Stevie Wonder', 'Michael Jackson', 'Lionel Richie'], a: 2,
-    fact: 'Billie Jean lå på Thriller fra 1982. Den berømte moonwalk kom senere ved Motown 25.',
-    seconds: 35, media: { id: 'Zi_XLOBDo_Y', label: 'Musikklip · spil introen', start: 10, end: 22 } },
+  { cat: 'hits', q: 'D-A-D måtte forkorte sit oprindelige navn, Disneyland After Dark. Hvem fik dem til det?',
+    opts: ['Disney', 'Warner Bros.', 'Universal', 'Mickey Mouse personligt'], a: 0,
+    fact: 'Disney protesterede mod navnet. Bandet beholdt initialerne — og slap for at spille “Når du ser et stjerneskud”.' },
 
-  /* ---------- Finale: hurtig & skæv ---------- */
-  { cat: 'finale', q: 'Hvilket dyr har tre hjerter og blåt blod?',
-    opts: ['Haj', 'Blæksprutte', 'Pingvin', 'Søhest'], a: 1,
-    fact: 'To hjerter pumper blod til gællerne, og ét sender det rundt i kroppen. Ret meget julefrokost for ét dyr.' },
+  { cat: 'hits', q: 'Se musikvideoen: Hvilken ABBA-sang blev oprindeligt udgivet på singlen i 1976?',
+    opts: ['Fernando', 'Dancing Queen', 'Mamma Mia', 'Knowing Me, Knowing You'], a: 1,
+    fact: 'Dancing Queen blev ABBAs eneste nummer ét på den amerikanske Billboard Hot 100.',
+    seconds: 40, media: { id: 'xFrGuyw1V8s', label: 'Musikvideo · ABBA', start: 20, end: 32 } },
 
-  { cat: 'finale', q: 'Hvilken farve har isbjørnens hud under pelsen?',
-    opts: ['Hvid', 'Sort', 'Lyserød', 'Blå'], a: 1,
-    fact: 'Pelsen ser hvid ud, men huden er sort. Et effektivt lille trick til at samle varme.' },
+  /* ---------- Den sidste snaps ---------- */
+  { cat: 'finale', q: 'Hvad var den første SMS-besked, sendt i 1992?',
+    opts: ['“Merry Christmas”', '“Test 1-2-3”', '“Ring til mig”', '“Glædelig jul :)”'], a: 0,
+    fact: 'Neil Papworth sendte “Merry Christmas” til en kollega. Verdens første sms var altså allerede en julehilsen.' },
 
-  { cat: 'finale', q: 'Du laver 2 liter gløgg og skænker 2 deciliter til hver af 7 personer. Hvor meget er der tilbage?',
-    opts: ['0,2 liter', '0,4 liter', '0,6 liter', '1 liter'], a: 2,
-    fact: 'Syv gange 2 deciliter er 1,4 liter. Den sidste portion er til quizværten.' },
+  { cat: 'finale', q: 'Hvilken planet har et døgn, der er længere end dens år?',
+    opts: ['Merkur', 'Venus', 'Mars', 'Neptun'], a: 1,
+    fact: 'Venus bruger længere tid på at rotere én gang om sig selv, end den bruger på et omløb om Solen. Langsom morgen.' },
 
-  { cat: 'finale', q: 'Hvilken planet er hjemsted for Olympus Mons, solsystemets største kendte vulkan?',
-    opts: ['Venus', 'Jorden', 'Mars', 'Jupiter'], a: 2,
-    fact: 'Olympus Mons er omkring 22 kilometer høj — næsten tre gange Mount Everest.' },
+  { cat: 'finale', q: 'Hvilket er verdens største ørken?',
+    opts: ['Sahara', 'Gobi', 'Arabiske ørken', 'Antarktis'], a: 3,
+    fact: 'Ørken betyder meget lidt nedbør, ikke meget sand. Antarktis vinder — og får næppe brug for afterski.' },
 
-  { cat: 'finale', q: 'På en almindelig terning: Hvilket tal ligger over for 1?',
-    opts: ['2', '4', '5', '6'], a: 3,
-    fact: 'På en standardterning summerer modstående sider til 7. Nu må ingen vende terningen for at tjekke.' }
+  { cat: 'finale', q: 'Hvor mange Grammy-priser vandt Michael Jacksons Thriller ved uddelingen i 1984?',
+    opts: ['4', '6', '8', '10'], a: 2,
+    fact: 'Thriller vandt otte Grammy-priser den aften. Det er omtrent én pris pr. gang, man nåede at sige “måneskridt”.' },
+
+  { cat: 'finale', q: 'På et almindeligt sæt terninger: Hvad giver summen af de to sider, der ligger over for hinanden?',
+    opts: ['6', '7', '8', '9'], a: 1,
+    fact: 'Modstående sider giver altid 7. Et lille stykke matematik, der er nyttigt, når nogen påstår at have slået en “umulig” sekser.' }
 ];
 
 module.exports = { QUESTIONS, CATEGORIES };
