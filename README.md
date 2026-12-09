@@ -52,10 +52,10 @@ En enkelt selvstændig fil (`index.html`) — ingen installation, ingen internet
 
 ## Indhold (mobiludgaven)
 
-- 15 spørgsmål fordelt på 3 runder: danske juletraditioner 🎄 · julehits og nostalgi 🎧 · en hurtig, skæv finale ✨
-- Tre musikklip vises på værts-skærmen; deltagerne svarer fra deres egen telefon
-- Deltagervisning med rolige, lyse svarkort og et særskilt layout — uden Kahoots fire signaturfarver
-- 20 sekunders svartid som udgangspunkt og 35 sekunder til musikklip; hastighedsbonus på rigtige svar
+- 15 spørgsmål med sværere fælder, mere julefrokosthumor og tre tydelige runder
+- Tre musikvideoer vises på værts-skærmen med afspilningsknap og YouTube-lydlink som fallback
+- Deltager- og facitvisning med rolige, lyse svarkort og quizzen egne julefarver
+- 20 sekunders svartid som udgangspunkt og 40 sekunder til musikvideoer; hastighedsbonus på rigtige svar
 - Live-stilling, podium, konfetti og julelyde
 
 **Musikklippene kræver internet på værts-laptoppen.** Quizzen og telefonernes svar kører fortsat via den lokale server og samme WiFi. Offline-udgaven er uændret.
