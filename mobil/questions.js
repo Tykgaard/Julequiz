@@ -43,17 +43,17 @@ const QUESTIONS = [
   { cat: 'hits', q: 'Se musikvideoen: Hvilket schweizisk skisportssted lagde sne til Whams Last Christmas?',
     opts: ['Zermatt', 'Saas-Fee', 'Davos', 'Verbier'], a: 1,
     fact: 'Videoen blev optaget i Saas-Fee i 1984. George Michael har muligvis gjort mere for byens vinterturisme end en snekanon.',
-    seconds: 40, media: { id: 'E8gmARGvPlI', label: 'Musikvideo · Wham!', start: 25, end: 37 } },
+    seconds: 60, media: { id: 'E8gmARGvPlI', label: 'Musikvideo · Wham!', start: 25, end: 37 } },
 
   { cat: 'hits', q: 'Se musikvideoen: I hvilket år udkom ABBAs Dancing Queen?',
     opts: ['1974', '1976', '1978', '1980'], a: 1,
     fact: 'Dancing Queen blev ABBAs eneste nummer ét på den amerikanske Billboard Hot 100.',
-    seconds: 40, media: { id: 'xFrGuyw1V8s', label: 'Musikvideo · ABBA', start: 20, end: 32 } },
+    seconds: 60, media: { id: 'xFrGuyw1V8s', label: 'Musikvideo · ABBA', start: 20, end: 32 } },
 
   { cat: 'hits', q: 'Se musikvideoen: Hvilken producer stod bag Michael Jacksons album Thriller?',
     opts: ['Quincy Jones', 'Nile Rodgers', 'Phil Spector', 'Brian Eno'], a: 0,
     fact: 'Quincy Jones producerede også Off the Wall og Bad. Han var med andre ord lidt mere end ham, der trykkede på play.',
-    seconds: 40, media: { id: 'Zi_XLOBDo_Y', label: 'Musikvideo · Michael Jackson', start: 10, end: 22 } },
+    seconds: 60, media: { id: 'Zi_XLOBDo_Y', label: 'Musikvideo · Michael Jackson', start: 10, end: 22 } },
 
   { cat: 'hits', q: 'Den allerførste musikvideo på MTV var ikke Billie Jean. Hvilken sang åbnede kanalen i 1981?',
     opts: ['Video Killed the Radio Star', 'Take on Me', 'Money for Nothing', 'Sweet Dreams'], a: 0,
