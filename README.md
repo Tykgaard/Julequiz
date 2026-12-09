@@ -50,12 +50,15 @@ En enkelt selvstændig fil (`index.html`) — ingen installation, ingen internet
 3. Tryk **⛶** for fuld skærm og **🔊** for at slå lyden til
 4. Indtast deltagernes navne og tryk **Lad juleraketten gå!**
 
-## Indhold (begge udgaver)
+## Indhold (mobiludgaven)
 
-- 27 spørgsmål i 3 runder: Dansk jul 🎄 · 80'erne & 90'erne 📼 · Generel viden med humor 🧠
-- 20 sekunders timer med hastighedsbonus (1000–1500 point)
-- Jingle-lyde, klokker og fanfare (alt genereret i browseren)
-- Løbende scoreboard og vinderpodium med konfetti
+- 15 spørgsmål fordelt på 3 runder: danske juletraditioner 🎄 · julehits og nostalgi 🎧 · en hurtig, skæv finale ✨
+- Tre musikklip vises på værts-skærmen; deltagerne svarer fra deres egen telefon
+- Deltagervisning med rolige, lyse svarkort og et særskilt layout — uden Kahoots fire signaturfarver
+- 20 sekunders svartid som udgangspunkt og 35 sekunder til musikklip; hastighedsbonus på rigtige svar
+- Live-stilling, podium, konfetti og julelyde
+
+**Musikklippene kræver internet på værts-laptoppen.** Quizzen og telefonernes svar kører fortsat via den lokale server og samme WiFi. Offline-udgaven er uændret.
 
 ## Værtsrolle (offline-udgaven)
 
