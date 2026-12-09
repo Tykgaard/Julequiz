@@ -1,88 +1,177 @@
 'use strict';
 
-/* ================================================================
-   Julequiz-spørgsmål — mobiludgaven
-   cat     : kategori-id
-   q       : spørgsmål
-   opts    : fire svarmuligheder
-   a       : korrekt svar (0=A, 1=B, 2=C, 3=D)
-   fact    : kort fun fact efter facit
-   seconds : valgfri ekstra svartid
-   media   : valgfrit musikklip, der vises på værts-skærmen
-================================================================ */
-
+/* Julequiz til mobiludgaven.
+   chain: sætninger, hvor sidste ord gentages først i næste sætning.
+   media: video afspilles direkte på værts-skærmen.
+*/
 const CATEGORIES = [
   { id: 'jul', name: 'Julens små fælder', icon: '🎄' },
-  { id: 'hits', name: 'Hits, hovsa & høj volumen', icon: '🎧' },
+  { id: 'hits', name: 'Klippet afslører det', icon: '🎬' },
   { id: 'finale', name: 'Den sidste snaps', icon: '🥃' }
 ];
 
 const QUESTIONS = [
-  /* ---------- Julens små fælder ---------- */
-  { cat: 'jul', q: 'Hvem skrev teksten til “Højt fra træets grønne top” — Danmarks mest velorganiserede slagsmål om julepynt?',
-    opts: ['B.S. Ingemann', 'Peter Faber', 'H.C. Andersen', 'N.F.S. Grundtvig'], a: 1,
-    fact: 'Peter Faber skrev sangen i 1847. Den perfekte lydkulisse til at diskutere, om stjernen hænger lige.' },
+  { cat: 'jul',
+    chain: [
+      'Til at betale julegaverne må nissen have penge i en bank.',
+      'Bank kan også betyde bredden langs en flod.',
+      'Floderne i Amazonas løber gennem verdens største tropiske regnskov.',
+      'Hvad hedder den regnskov?'
+    ],
+    opts: ['Amazonas', 'Congos regnskov', 'Daintree', 'Borneos regnskov'], a: 0,
+    fact: 'Amazonas er verdens største tropiske regnskov. Den dækker et område på størrelse med omtrent 17 Danmarker.' },
 
-  { cat: 'jul', q: 'Gävlebocken — den gigantiske svenske julebuk — blev rejst første gang i hvilket år?',
-    opts: ['1963', '1966', '1971', '1974'], a: 1,
-    fact: 'Siden 1966 har Gävle rejst en halmbuk på omkring 13 meter. Dens årlige overlevelse er næsten en cliffhanger.' },
+  { cat: 'jul',
+    chain: [
+      'Et julekort kan godt være kort.',
+      'Kort viser også lande og øer uden mange ord.',
+      'Ord som “ø” bliver vigtige, når man taler om Grønland.',
+      'Grønland er verdens største hvad, når kontinenterne ikke tælles med?'
+    ],
+    opts: ['Halvø', 'Ø', 'Land', 'Øgruppe'], a: 1,
+    fact: 'Grønland er verdens største ø. Australien regnes som et kontinent.' },
 
-  { cat: 'jul', q: 'Det svenske ord “glögg” kommer af “glödgat vin”. Hvad betyder det omtrent?',
-    opts: ['Krydret vin', 'Opvarmet vin', 'Sødet vin', 'Gæret vin'], a: 1,
-    fact: '“Glödga” betyder at varme eller gløde. Med andre ord: vin med vinterjakke på.' },
+  { cat: 'jul',
+    chain: [
+      'Klik på juleindkøbskurven med din mus.',
+      'Mus kan også være små dyr, der leder efter småkagerne.',
+      'Småkagerne lokker dem ind i spisekammeret.',
+      'Spisekammeret kan få besøg af en gnaver. Hvilken dyregruppe hører mus til?'
+    ],
+    opts: ['Gnavere', 'Haredyr', 'Spidsmus', 'Flagermus'], a: 0,
+    fact: 'Mus er gnavere. De bruger fortænderne så flittigt, at de vokser hele livet.' },
 
-  { cat: 'jul', q: 'Den første kendte adventskrans med lys blev lavet i 1839. I hvilket land?',
-    opts: ['Danmark', 'Tyskland', 'Sverige', 'Østrig'], a: 1,
-    fact: 'Johann Hinrich Wichern lavede den i Hamborg. Originalen havde så mange lys, at den lignede en mindre brandøvelse.' },
+  { cat: 'jul',
+    chain: [
+      'Nissen løfter juletræet med en kran.',
+      'Kran kan også betyde vandhanen i køkkenet.',
+      'Køkkenet er dér, hvor man kan fylde et glas med vand.',
+      'Vandmolekylet består af hvor mange hydrogenatomer og oxygenatomer?'
+    ],
+    opts: ['1 hydrogen og 2 oxygen', '2 hydrogen og 2 oxygen', '1 hydrogen og 1 oxygen', '2 hydrogen og 1 oxygen'], a: 3,
+    fact: 'H₂O betyder to hydrogenatomer og ét oxygenatom. Kranen i køkkenet er ikke en kemiker, men den leverer råvaren.' },
 
-  { cat: 'jul', q: '“Stille Nacht” blev sunget første gang juleaften i hvilket år?',
-    opts: ['1798', '1818', '1838', '1858'], a: 1,
-    fact: 'Den havde premiere i Oberndorf i Østrig i 1818 — ledsaget af guitar, fordi kirkens orgel var ude af drift.' },
+  { cat: 'jul',
+    chain: [
+      'Julegaven gemmer sig i en kasse.',
+      'Kasse kan også være stedet, hvor man betaler i supermarkedet.',
+      'Supermarkedet lægger moms oven i prisen.',
+      'Moms er normalt hvor mange procent i Danmark?'
+    ],
+    opts: ['20 %', '24 %', '25 %', '22 %'], a: 2,
+    fact: 'Den almindelige danske momssats er 25 %. Kassebåndet kører hurtigere, end man kan regne drikkepengene ud.' },
 
-  /* ---------- Hits, hovsa & høj volumen ---------- */
-  { cat: 'hits', q: 'Se musikvideoen: Hvilket schweizisk skisportssted lagde sne til Whams Last Christmas?',
-    opts: ['Zermatt', 'Saas-Fee', 'Davos', 'Verbier'], a: 1,
-    fact: 'Videoen blev optaget i Saas-Fee i 1984. George Michael har muligvis gjort mere for byens vinterturisme end en snekanon.',
-    seconds: 60, media: { id: 'E8gmARGvPlI', label: 'Musikvideo · Wham!', start: 25, end: 37 } },
+  { cat: 'hits',
+    chain: [
+      'Rensdyret trækker julemandens slæde.',
+      'Slæden glider på sne, mens rensdyret finder vej.',
+      'Vej kan være en sti i skoven eller et spor til dyrefamilien i klippet.',
+      'Klippet viser et rensdyr. Hvilken familie tilhører det?'
+    ],
+    opts: ['Hundefamilien', 'Hestefamilien', 'Kattefamilien', 'Hjortefamilien'], a: 3,
+    fact: 'Rensdyr hører til hjortefamilien. På latin hedder arten Rangifer tarandus.',
+    seconds: 60,
+    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Reindeer%20(Rangifer%20tarandus)%20in%20Avon%20Valley.webm', label: 'Videoklip · Rensdyr', attribution: 'The Nature Box · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Reindeer_(Rangifer_tarandus)_in_Avon_Valley.webm' } },
 
-  { cat: 'hits', q: 'Se musikvideoen: I hvilket år udkom ABBAs Dancing Queen?',
-    opts: ['1974', '1976', '1978', '1980'], a: 1,
-    fact: 'Dancing Queen blev ABBAs eneste nummer ét på den amerikanske Billboard Hot 100.',
-    seconds: 60, media: { id: 'xFrGuyw1V8s', label: 'Musikvideo · ABBA', start: 20, end: 32 } },
+  { cat: 'hits',
+    chain: [
+      'En juleaften kan man se en måne.',
+      'Måne kan være vores naturlige satellit.',
+      'Satellitten ser Jorden på afstand.',
+      'Afstand til Månen er stor, men hvilket himmellegeme ser du gå ned bag Månen i klippet?'
+    ],
+    opts: ['Mars', 'Jorden', 'Solen', 'Venus'], a: 1,
+    fact: 'Klippet viser Jorden gå ned bag Månens horisont, filmet af astronaut Reid Wiseman under Artemis II.',
+    seconds: 60,
+    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Only%20one%20chance%20in%20this%20lifetime.webm', label: 'Videoklip · Jorden set fra Månen', attribution: 'Reid Wiseman / NASA · CC0', source: 'https://commons.wikimedia.org/wiki/File:Only_one_chance_in_this_lifetime.webm' } },
 
-  { cat: 'hits', q: 'Se musikvideoen: Hvilken producer stod bag Michael Jacksons album Thriller?',
-    opts: ['Quincy Jones', 'Nile Rodgers', 'Phil Spector', 'Brian Eno'], a: 0,
-    fact: 'Quincy Jones producerede også Off the Wall og Bad. Han var med andre ord lidt mere end ham, der trykkede på play.',
-    seconds: 60, media: { id: 'Zi_XLOBDo_Y', label: 'Musikvideo · Michael Jackson', start: 10, end: 22 } },
+  { cat: 'hits',
+    chain: [
+      'Til jul sætter man sig måske et mål om at undgå tør kalkun.',
+      'Mål tæller også, når bolden krydser stregen.',
+      'Stregen afgrænser banen.',
+      'Banen rummer hvor mange spillere pr. hold ved kampens start?'
+    ],
+    opts: ['9', '10', '11', '12'], a: 2,
+    fact: 'Et almindeligt fodboldhold starter med 11 spillere på banen, inklusive målmanden.',
+    seconds: 60,
+    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Amateurfu%C3%9Fball%20Torschuss%20von%20oben.webm', label: 'Videoklip · Fodboldskud', attribution: 'Maximilian Schönherr · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Amateurfu%C3%9Fball_Torschuss_von_oben.webm' } },
 
-  { cat: 'hits', q: 'Den allerførste musikvideo på MTV var ikke Billie Jean. Hvilken sang åbnede kanalen i 1981?',
+  { cat: 'hits',
+    chain: [
+      'En snekugle kan gemme på en lille verden.',
+      'Verden bliver dækket af sne i klippet.',
+      'Klippet viser vand, der falder som sne.',
+      'Sne er frosset vand. Ved hvor mange grader Celsius fryser vand normalt?'
+    ],
+    opts: ['−5 °C', '−1 °C', '0 °C', '5 °C'], a: 2,
+    fact: 'Rent vand fryser ved 0 °C ved normalt lufttryk. Snefnug kan dog godt have rejst langt, før de lander i snekuglen.',
+    seconds: 60,
+    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Enjoying%20Snow.webm', label: 'Videoklip · Snevejr', attribution: 'Sapna Sony · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Enjoying_Snow.webm' } },
+
+  { cat: 'hits',
+    chain: [
+      'Juletræet står midt i stuen.',
+      'Stuen kan fyldes med musik og blinkende lys.',
+      'Lys kan også være det, en stjerne sender ud.',
+      'Stjernen, der topper træet, minder om hvilken tradition? I hvilket land forbindes det moderne pyntede juletræ især med sin oprindelse?'
+    ],
+    opts: ['Danmark', 'Tyskland', 'Italien', 'Norge'], a: 1,
+    fact: 'Det pyntede juletræ forbindes især med Tyskland, hvor skikken blev udbredt i 1500-tallet.',
+    seconds: 60,
+    media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Christmas%20Tree%20-%20Spinning%20Spiral%20Sparkly%20Gold.webm', label: 'Videoklip · Juletræ i guld', attribution: 'BitwiseCreative · CC BY 3.0', source: 'https://commons.wikimedia.org/wiki/File:Christmas_Tree_-_Spinning_Spiral_Sparkly_Gold.webm' } },
+
+  { cat: 'finale',
+    chain: [
+      'Gaven er pakket ind med et bånd.',
+      'Bånd kan også være magnetbånd, der lagrer musik.',
+      'Musik kunne i 1981 ses på en ny tv-kanal, MTV.',
+      'MTV åbnede med en video om, at radioen blev slået af skærmen. Hvilken sang var det?'
+    ],
     opts: ['Video Killed the Radio Star', 'Take on Me', 'Money for Nothing', 'Sweet Dreams'], a: 0,
-    fact: 'The Buggles åbnede MTV 1. august 1981. Videoen havde allerede forudsagt, at radioen skulle få en hård tid.' },
+    fact: 'The Buggles åbnede MTV den 1. august 1981 med “Video Killed the Radio Star”. Titlen viste sig at være lidt profetisk.' },
 
-  { cat: 'hits', q: 'D-A-D måtte forkorte sit oprindelige navn, Disneyland After Dark. Hvem fik dem til det?',
-    opts: ['Disney', 'Warner Bros.', 'Universal', 'Mickey Mouse personligt'], a: 0,
-    fact: 'Disney protesterede mod navnet. Bandet beholdt initialerne — og slap for at spille “Når du ser et stjerneskud”.' },
+  { cat: 'finale',
+    chain: [
+      'En stjerne kan toppe juletræet.',
+      'Træet kan stå under en stjerneklar himmel.',
+      'Himmellegemer er blandt andet stjerner og planeter.',
+      'Planeten Jorden kredser om Solen. Hvad hedder den nærmeste stjerne efter Solen?'
+    ],
+    opts: ['Sirius', 'Betelgeuse', 'Proxima Centauri', 'Polaris'], a: 2,
+    fact: 'Proxima Centauri er den nærmeste stjerne efter Solen, godt fire lysår væk.' },
 
-  /* ---------- Den sidste snaps ---------- */
-  { cat: 'finale', q: 'Hvad var den første SMS-besked, sendt i 1992?',
-    opts: ['“Merry Christmas”', '“Test 1-2-3”', '“Ring til mig”', '“Glædelig jul :)”'], a: 0,
-    fact: 'Neil Papworth sendte “Merry Christmas” til en kollega. Verdens første sms var altså allerede en julehilsen.' },
+  { cat: 'finale',
+    chain: [
+      'En nisse hopper over en stabel gaver med et spring.',
+      'Spring er også den måde, en springer bevæger sig på i skak.',
+      'Skak begynder med lige mange brikker på hver side.',
+      'Side af brættet: hvor mange brikker har hver spiller ved spillets start?'
+    ],
+    opts: ['12', '14', '16', '18'], a: 2,
+    fact: 'Hver spiller starter med 16 brikker. Springeren er den eneste brik, der kan hoppe over andre.' },
 
-  { cat: 'finale', q: 'Hvilken planet har et døgn, der er længere end dens år?',
-    opts: ['Merkur', 'Venus', 'Mars', 'Neptun'], a: 1,
-    fact: 'Venus bruger længere tid på at rotere én gang om sig selv, end den bruger på et omløb om Solen. Langsom morgen.' },
+  { cat: 'finale',
+    chain: [
+      'Et skib kan have et dæk.',
+      'Dæk kan også være gummiet omkring et cykelhjul.',
+      'Hjul drejer rundt, ligesom hjulene på en spilleautomat.',
+      'Automater kan dele kort ud. Hvor mange kort er der i et almindeligt sæt uden jokere?'
+    ],
+    opts: ['48', '50', '54', '52'], a: 3,
+    fact: 'Et standardspil har 52 kort uden jokere. Den heldige julemand får stadig ikke lov at tælle kort i kasinoet.' },
 
-  { cat: 'finale', q: 'Hvilket er verdens største ørken?',
-    opts: ['Sahara', 'Gobi', 'Arabiske ørken', 'Antarktis'], a: 3,
-    fact: 'Ørken betyder meget lidt nedbør, ikke meget sand. Antarktis vinder — og får næppe brug for afterski.' },
-
-  { cat: 'finale', q: 'Hvor mange Grammy-priser vandt Michael Jacksons Thriller ved uddelingen i 1984?',
-    opts: ['4', '6', '8', '10'], a: 2,
-    fact: 'Thriller vandt otte Grammy-priser den aften. Det er omtrent én pris pr. gang, man nåede at sige “måneskridt”.' },
-
-  { cat: 'finale', q: 'På et almindeligt sæt terninger: Hvad giver summen af de to sider, der ligger over for hinanden?',
-    opts: ['6', '7', '8', '9'], a: 1,
-    fact: 'Modstående sider giver altid 7. Et lille stykke matematik, der er nyttigt, når nogen påstår at have slået en “umulig” sekser.' }
+  { cat: 'finale',
+    chain: [
+      'Et lys kan stå på julebordet.',
+      'Julebordet bliver oplyst af mange lys.',
+      'Lys kan også beskrive, hvor hurtigt fotoner rejser.',
+      'Rejser lys i vakuum med cirka hvor mange kilometer i sekundet?'
+    ],
+    opts: ['300.000', '30.000', '3.000', '3.000.000'], a: 0,
+    fact: 'Lysets hastighed i vakuum er cirka 299.792 kilometer i sekundet — hurtigt nok til at nå Månen på godt ét sekund.' }
 ];
+
+for (const q of QUESTIONS) q.q = q.chain.join(' ');
 
 module.exports = { QUESTIONS, CATEGORIES };
