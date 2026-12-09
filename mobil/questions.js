@@ -15,7 +15,7 @@ const QUESTIONS = [
     chain: [
       'Til at betale julegaverne må nissen have penge i en bank.',
       'Bank kan også betyde jorden langs en flod.',
-      'Flod kan føre os til Amazonas, hvor verdens største tropiske regnskov ligger.',
+      'Flod kan føre os til verdens største tropiske regnskov: Amazonas.',
       'Amazonas er både navnet på en flod og på den enorme regnskov. Hvad kaldes regnskoven?'
     ],
     opts: ['Amazonas', 'Congos regnskov', 'Daintree', 'Borneos regnskov'], a: 0,
