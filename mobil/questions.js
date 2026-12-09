@@ -70,7 +70,7 @@ const QUESTIONS = [
     ],
     opts: ['Hundefamilien', 'Hestefamilien', 'Kattefamilien', 'Hjortefamilien'], a: 3,
     fact: 'Rensdyr hører til hjortefamilien. På latin hedder arten Rangifer tarandus.',
-    seconds: 60,
+    seconds: 90,
     media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Reindeer%20(Rangifer%20tarandus)%20in%20Avon%20Valley.webm', label: 'Videoklip · Rensdyr', attribution: 'The Nature Box · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Reindeer_(Rangifer_tarandus)_in_Avon_Valley.webm' } },
 
   { cat: 'hits',
@@ -82,7 +82,7 @@ const QUESTIONS = [
     ],
     opts: ['Mars', 'Jorden', 'Solen', 'Venus'], a: 1,
     fact: 'Klippet viser Jorden gå ned bag Månens horisont, filmet af astronaut Reid Wiseman under Artemis II.',
-    seconds: 60,
+    seconds: 90,
     media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Only%20one%20chance%20in%20this%20lifetime.webm', label: 'Videoklip · Jorden set fra Månen', attribution: 'Reid Wiseman / NASA · Public domain (US)', source: 'https://commons.wikimedia.org/wiki/File:Only_one_chance_in_this_lifetime.webm' } },
 
   { cat: 'hits',
@@ -94,7 +94,7 @@ const QUESTIONS = [
     ],
     opts: ['9', '10', '11', '12'], a: 2,
     fact: 'Et almindeligt fodboldhold starter med 11 spillere på banen, inklusive målmanden.',
-    seconds: 60,
+    seconds: 90,
     media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Amateurfu%C3%9Fball%20Torschuss%20von%20oben.webm', label: 'Videoklip · Fodboldskud', attribution: 'Maximilian Schönherr · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Amateurfu%C3%9Fball_Torschuss_von_oben.webm' } },
 
   { cat: 'hits',
@@ -106,7 +106,7 @@ const QUESTIONS = [
     ],
     opts: ['−5 °C', '0 °C', '−1 °C', '5 °C'], a: 1,
     fact: 'Rent vand fryser ved 0 °C ved normalt lufttryk. Snefnug kan dog godt have rejst langt, før de lander i snekuglen.',
-    seconds: 60,
+    seconds: 90,
     media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Enjoying%20Snow.webm', label: 'Videoklip · Snevejr', attribution: 'Sapna Sony · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Enjoying_Snow.webm' } },
 
   { cat: 'hits',
@@ -118,7 +118,7 @@ const QUESTIONS = [
     ],
     opts: ['Danmark', 'Tyskland', 'Italien', 'Norge'], a: 1,
     fact: 'Det pyntede juletræ forbindes især med Tyskland, hvor skikken blev udbredt i 1500-tallet.',
-    seconds: 60,
+    seconds: 90,
     media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Christmas%20Tree%20-%20Spinning%20Spiral%20Sparkly%20Gold.webm', label: 'Videoklip · Juletræ i guld', attribution: 'BitwiseCreative · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Christmas_Tree_-_Spinning_Spiral_Sparkly_Gold.webm' } },
 
   { cat: 'finale',
