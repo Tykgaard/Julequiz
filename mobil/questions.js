@@ -45,9 +45,10 @@ const QUESTIONS = [
     fact: 'Videoen blev optaget i Saas-Fee i 1984. George Michael har muligvis gjort mere for byens vinterturisme end en snekanon.',
     seconds: 40, media: { id: 'E8gmARGvPlI', label: 'Musikvideo · Wham!', start: 25, end: 37 } },
 
-  { cat: 'hits', q: 'Dancing Queen ligger på hvilket ABBA-album? Du får lov at nynne, men ikke at google.',
-    opts: ['Arrival', 'Voulez-Vous', 'The Album', 'Super Trouper'], a: 0,
-    fact: 'Arrival udkom i 1976. Omslaget med ABBA i helikopteren er blevet et af pophistoriens mest genkendelige.' },
+  { cat: 'hits', q: 'Se musikvideoen: I hvilket år udkom ABBAs Dancing Queen?',
+    opts: ['1974', '1976', '1978', '1980'], a: 1,
+    fact: 'Dancing Queen blev ABBAs eneste nummer ét på den amerikanske Billboard Hot 100.',
+    seconds: 40, media: { id: 'xFrGuyw1V8s', label: 'Musikvideo · ABBA', start: 20, end: 32 } },
 
   { cat: 'hits', q: 'Se musikvideoen: Hvilken producer stod bag Michael Jacksons album Thriller?',
     opts: ['Quincy Jones', 'Nile Rodgers', 'Phil Spector', 'Brian Eno'], a: 0,
@@ -61,11 +62,6 @@ const QUESTIONS = [
   { cat: 'hits', q: 'D-A-D måtte forkorte sit oprindelige navn, Disneyland After Dark. Hvem fik dem til det?',
     opts: ['Disney', 'Warner Bros.', 'Universal', 'Mickey Mouse personligt'], a: 0,
     fact: 'Disney protesterede mod navnet. Bandet beholdt initialerne — og slap for at spille “Når du ser et stjerneskud”.' },
-
-  { cat: 'hits', q: 'Se musikvideoen: Hvilken ABBA-sang blev oprindeligt udgivet på singlen i 1976?',
-    opts: ['Fernando', 'Dancing Queen', 'Mamma Mia', 'Knowing Me, Knowing You'], a: 1,
-    fact: 'Dancing Queen blev ABBAs eneste nummer ét på den amerikanske Billboard Hot 100.',
-    seconds: 40, media: { id: 'xFrGuyw1V8s', label: 'Musikvideo · ABBA', start: 20, end: 32 } },
 
   /* ---------- Den sidste snaps ---------- */
   { cat: 'finale', q: 'Hvad var den første SMS-besked, sendt i 1992?',
