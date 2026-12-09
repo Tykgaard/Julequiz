@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🎄 Julequiz — din telefon</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(ellipse at 50% -10%, #1b3a5c 0%, #0d1b2a 60%, #070d15 100%);
+    color: #fff8ec;
+    display: flex; flex-direction: column;
+    min-height: 100vh; overflow: hidden;
+  }
+
+  .screen { display: none; flex: 1; flex-direction: column; padding: 16px; }
+  .screen.active { display: flex; }
+  .center { justify-content: center; align-items: center; text-align: center; }
+
+  h1 { font-size: 1.6rem; color: #ffd166; margin-bottom: .4rem; }
+  h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+  .sub { opacity: .85; font-size: 1rem; line-height: 1.45; }
+
+  input {
+    width: 100%; max-width: 340px; font-size: 1.25rem; padding: .7em 1em;
+    border-radius: 14px; border: 2px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1); color: #fff; outline: none; text-align: center;
+  }
+  input:focus { border-color: #ffd166; }
+
+  .btn {
+    font-family: inherit; cursor: pointer; border: none; border-radius: 999px;
+    padding: .9em 2em; font-size: 1.15rem; font-weight: bold; color: #fff;
+    background: linear-gradient(180deg, #c0392b, #7b1a10);
+    box-shadow: 0 5px 0 #4d0f08; margin-top: 1.2rem;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #4d0f08; }
+  .btn.green { background: linear-gradient(180deg, #27915a, #14603a); box-shadow: 0 5px 0 #0c3d24; }
+  .btn.green:active { box-shadow: 0 2px 0 #0c3d24; }
+
+  /* ---------- lobby ---------- */
+  .lobby-tree { font-size: 4rem; animation: sway 2.4s ease-in-out infinite; }
+  @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  .you-chip {
+    margin-top: 1rem; display: inline-block; padding: .5em 1.3em; border-radius: 999px;
+    font-weight: bold; background: rgba(255,255,255,.1); border: 2px solid currentColor;
+  }
+  .waiting { margin-top: 1rem; animation: blink 1.4s ease infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+  /* ---------- spørgsmål ---------- */
+  .q-head { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; opacity: .85; margin-bottom: 8px; }
+  #timer-wrap { height: 10px; border-radius: 999px; background: rgba(255,255,255,.15); overflow: hidden; margin-bottom: 12px; }
+  #timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #27915a, #ffd166 70%, #e21b3c); }
+
+  .q-text { font-size: 1.2rem; line-height: 1.35; margin-bottom: 14px; font-weight: bold; }
+
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+  .ans {
+    border: none; border-radius: 14px; color: #fff; cursor: pointer;
+    font-family: inherit; font-size: 1rem; font-weight: bold; line-height: 1.3;
+    padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .08s, filter .15s;
+  }
+  .ans .shape { font-size: 1.7rem; }
+  .ans.a0 { background: #e21b3c; } .ans.a1 { background: #1368ce; }
+  .ans.a2 { background: #d89e00; } .ans.a3 { background: #26890c; }
+  .ans:active { transform: scale(.96); }
+  .ans:disabled { filter: brightness(.5); cursor: default; }
+  .ans.chosen { outline: 4px solid #ffd166; filter: brightness(1.1); }
+
+  .sent { margin-top: 12px; text-align: center; font-size: 1.05rem; color: #ffd166; animation: blink 1.2s ease infinite; }
+
+  /* ---------- feedback ---------- */
+  .fb { font-size: 1.7rem; font-weight: 900; margin: .4rem 0; }
+  .fb.ok { color: #2ecc71; }
+  .fb.no { color: #e74c3c; }
+  .big-score { font-size: 1.3rem; color: #ffd166; margin-top: .6rem; }
+
+  .podium-mini { margin-top: 1rem; display: flex; flex-direction: column; gap: .5rem; width: 100%; max-width: 360px; }
+  .pm-row { display: flex; gap: .6rem; align-items: center; background: rgba(255,255,255,.08); border-radius: 12px; padding: .5em 1em; }
+  .pm-rank { width: 1.6em; color: #ffd166; font-weight: bold; }
+  .pm-name { flex: 1; text-align: left; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section class="screen center active" id="s-login">
+  <div style="font-size:3.4rem">🎄</div>
+  <h1>Julefrokostquizzen</h1>
+  <p class="sub">Skriv dit navn og kom med!</p>
+  <input id="name-input" maxlength="18" placeholder="Dit navn" autocomplete="off">
+  <button class="btn green" id="btn-join">Kom med 🎁</button>
+  <p class="sub" id="login-error" style="color:#e74c3c; margin-top:.8rem;"></p>
+</section>
+
+<!-- LOBBY -->
+<section class="screen center" id="s-lobby">
+  <div class="lobby-tree">🎄</div>
+  <h2>Du er med!</h2>
+  <span class="you-chip" id="you-chip"></span>
+  <p class="sub waiting">Vent på at værten starter quizzen… ⏳</p>
+</section>
+
+<!-- QUESTION -->
+<section class="screen" id="s-question">
+  <div class="q-head">
+    <span id="q-cat"></span>
+    <span id="q-num"></span>
+  </div>
+  <div id="timer-wrap"><div id="timer-bar"></div></div>
+  <div class="q-text" id="q-text"></div>
+  <div class="answers" id="answers"></div>
+  <div class="sent" id="sent-msg" style="display:none;">Svar sendt ✓ — vi venter på de andre…</div>
+</section>
+
+<!-- REVEAL -->
+<section class="screen center" id="s-reveal">
+  <div id="fb-emoji" style="font-size:3.6rem"></div>
+  <div class="fb" id="fb-text"></div>
+  <div class="sub" id="fb-sub"></div>
+  <div class="big-score" id="fb-score"></div>
+  <p class="sub waiting" style="margin-top:1.4rem;">Næste spørgsmål på vej… ⏳</p>
+</section>
+
+<!-- SCOREBOARD -->
+<section class="screen center" id="s-scoreboard">
+  <h2>Stillingen 🏅</h2>
+  <div class="podium-mini" id="sb-list"></div>
+  <p class="sub waiting" style="margin-top:1.2rem;">⏳</p>
+</section>
+
+<!-- PODIUM -->
+<section class="screen center" id="s-podium">
+  <div id="pod-emoji" style="font-size:3.6rem"></div>
+  <h2 id="pod-title"></h2>
+  <div class="podium-mini" id="pod-list"></div>
+</section>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const screens = ['s-login', 's-lobby', 's-question', 's-reveal', 's-scoreboard', 's-podium'];
+const SHAPES = ['▲', '◆', '●', '■'];
+const ROUND_TIME_FALLBACK = 20;
+
+let myId = localStorage.getItem('jq_id') || null;
+let myName = localStorage.getItem('jq_name') || '';
+let myColor = localStorage.getItem('jq_color') || '#ffd166';
+let offset = 0;
+let answeredThis = false;
+let lastQIndex = -1;
+let lastPhase = null;
+
+/* ---------- lyd (lille, diskret) ---------- */
+const Sound = {
+  ctx: null,
+  ensure() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(f, start, dur, type, vol) {
+    const ctx = this.ensure(); if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, ctx.currentTime + start);
+    g.gain.linearRampToValueAtTime(vol, ctx.currentTime + start + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + start + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + start); o.stop(ctx.currentTime + start + dur + .05);
+  },
+  ok() { [523.25, 659.25, 783.99].forEach((n, i) => this.tone(n, i * .09, .3, 'triangle', .2)); },
+  no() { this.tone(196, 0, .3, 'sawtooth', .15); this.tone(155.6, .15, .4, 'sawtooth', .15); },
+  fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, i * .12, .5, 'triangle', .2)); }
+};
+
+function showScreen(id) {
+  screens.forEach(s => $(s).classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+async function join(name) {
+  const res = await fetch('/api/join', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name })
+  });
+  const data = await res.json();
+  if (!data.ok) { $('login-error').textContent = data.error || 'Noget gik galt'; return; }
+  myId = data.id; myName = name; myColor = data.color;
+  localStorage.setItem('jq_id', myId);
+  localStorage.setItem('jq_name', myName);
+  localStorage.setItem('jq_color', myColor);
+  Sound.ensure();
+  $('you-chip').textContent = name;
+  $('you-chip').style.color = myColor;
+  showScreen('s-lobby');
+}
+
+$('btn-join').onclick = () => join($('name-input').value.trim() || '');
+$('name-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-join').click(); });
+
+/* hvis vi allerede har et id, så prøv at genoprette */
+if (myId && myName) {
+  fetch('/api/join', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: myName })
+  }).then(r => r.json()).then(d => {
+    if (d.ok) {
+      myId = d.id; myColor = d.color;
+      localStorage.setItem('jq_id', myId);
+      localStorage.setItem('jq_color', myColor);
+      $('you-chip').textContent = myName;
+      $('you-chip').style.color = myColor;
+      showScreen('s-lobby');
+    }
+  }).catch(() => {});
+}
+
+async function answer(choice) {
+  if (answeredThis) return;
+  answeredThis = true;
+  document.querySelectorAll('.ans').forEach((b, i) => {
+    b.disabled = true;
+    if (i === choice) b.classList.add('chosen');
+  });
+  $('sent-msg').style.display = '';
+  try {
+    await fetch('/api/answer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: myId, choice })
+    });
+  } catch (e) { /* serveren når det måske alligevel */ }
+}
+
+/* ---------- SSE ---------- */
+function connect() {
+  const es = new EventSource('/api/events?role=player');
+  es.onmessage = (e) => {
+    const s = JSON.parse(e.data);
+    offset = s.serverTime - Date.now();
+    render(s);
+  };
+  es.onerror = () => { /* EventSource genopretter selv */ };
+}
+connect();
+
+function me(s) { return s.players.find(p => p.id === myId); }
+
+function render(s) {
+  const m = me(s);
+
+  if (s.phase === 'lobby') {
+    showScreen('s-lobby');
+    if (m) { $('you-chip').textContent = m.name; $('you-chip').style.color = m.color; }
+  }
+
+  if (s.phase === 'question') {
+    const q = s.question;
+    if (s.qIndex !== lastQIndex) {
+      lastQIndex = s.qIndex;
+      answeredThis = m ? m.answered : false;
+      $('q-cat').textContent = q.catIcon + ' ' + q.catName;
+      $('q-num').textContent = (s.qIndex + 1) + '/' + s.total;
+      $('q-text').textContent = q.q;
+      $('sent-msg').style.display = answeredThis ? '' : 'none';
+      const box = $('answers');
+      box.innerHTML = '';
+      q.options.forEach((text, i) => {
+        const b = document.createElement('button');
+        b.className = 'ans a' + i;
+        b.innerHTML = '<span class="shape">' + SHAPES[i] + '</span><span>' + esc(text) + '</span>';
+        b.onclick = () => answer(i);
+        if (answeredThis) b.disabled = true;
+        box.appendChild(b);
+      });
+      showScreen('s-question');
+    }
+    const remain = Math.max(0, (q.endsAt - (Date.now() + offset)) / 1000);
+    $('timer-bar').style.width = (Math.max(0, Math.min(1, remain / q.duration)) * 100) + '%';
+  }
+
+  if (s.phase === 'reveal') {
+    showScreen('s-reveal');
+    if (lastPhase !== 'reveal') {
+      if (m) {
+        if (m.lastCorrect) {
+          $('fb-emoji').textContent = '🎉';
+          $('fb-text').textContent = 'Rigtigt!';
+          $('fb-text').className = 'fb ok';
+          $('fb-sub').textContent = 'Du fik ' + m.lastPoints + ' point';
+          Sound.ok();
+        } else if (m.answered) {
+          $('fb-emoji').textContent = '😔';
+          $('fb-text').textContent = 'Forkert';
+          $('fb-text').className = 'fb no';
+          $('fb-sub').textContent = 'Bedre held næste gang!';
+          Sound.no();
+        } else {
+          $('fb-emoji').textContent = '😴';
+          $('fb-text').textContent = 'Ingen svar';
+          $('fb-text').className = 'fb no';
+          $('fb-sub').textContent = 'Du nåede ikke at svare';
+        }
+        $('fb-score').textContent = 'I alt: ' + m.score + ' point';
+      } else {
+        $('fb-emoji').textContent = '👻';
+        $('fb-text').textContent = 'Du er ikke længere med';
+        $('fb-text').className = 'fb no';
+        $('fb-sub').textContent = '';
+        $('fb-score').textContent = '';
+      }
+    }
+  }
+
+  if (s.phase === 'scoreboard') {
+    showScreen('s-scoreboard');
+    const list = $('sb-list');
+    list.innerHTML = '';
+    const medals = ['🥇', '🥈', '🥉'];
+    const sorted = s.players.slice().sort((a, b) => b.score - a.score);
+    sorted.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'pm-row';
+      row.style.border = p.id === myId ? '2px solid #ffd166' : 'none';
+      row.innerHTML = '<span class="pm-rank">' + (i < 3 ? medals[i] : (i + 1) + '.') + '</span>' +
+        '<span class="pm-name">' + esc(p.name) + (p.id === myId ? ' (dig)' : '') + '</span>' +
+        '<span><b>' + p.score + '</b> pkt</span>';
+      list.appendChild(row);
+    });
+  }
+
+  if (s.phase === 'podium') {
+    showScreen('s-podium');
+    if (lastPhase !== 'podium') {
+      const top = s.podium[0];
+      if (top && top.id === myId) {
+        $('pod-emoji').textContent = '🏆';
+        $('pod-title').textContent = 'TILLYKKE — DU VANDT! 🎉';
+        Sound.fanfare();
+      } else {
+        $('pod-emoji').textContent = '🎄';
+        $('pod-title').textContent = (top ? top.name : '?') + ' vandt quizzen!';
+      }
+      const list = $('pod-list');
+      list.innerHTML = '';
+      const medals = ['🥇', '🥈', '🥉'];
+      s.podium.slice(0, 3).forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'pm-row';
+        row.innerHTML = '<span class="pm-rank">' + medals[i] + '</span>' +
+          '<span class="pm-name">' + esc(p.name) + (p.id === myId ? ' (dig)' : '') + '</span>' +
+          '<span><b>' + p.score + '</b> pkt</span>';
+        list.appendChild(row);
+      });
+    }
+  }
+
+  lastPhase = s.phase;
+}
+
+function esc(t) {
+  return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+</script>
+</body>
+</html>
