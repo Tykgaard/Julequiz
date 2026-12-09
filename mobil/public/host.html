@@ -84,7 +84,11 @@
   .media-panel { width: min(660px, 86vw); margin: 0 auto 1rem; }
   .media-label { color: var(--gold); margin-bottom: .45rem; font-size: .95rem; letter-spacing: .08em; text-transform: uppercase; }
   .media-note { margin-top: .45rem; opacity: .78; font-size: .9rem; }
-  .media-panel iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 2px solid rgba(255,209,102,.6); border-radius: 16px; background: #000; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
+  .media-panel video { display: block; width: 100%; max-height: 34vh; aspect-ratio: 16 / 9; border: 2px solid rgba(255,209,102,.6); border-radius: 16px; background: #000; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
+  .media-credit { margin-top:.4rem; opacity:.68; font: .78rem Arial,sans-serif; }
+  .chain-line { margin:.18em 0; }
+  .chain-line.bridge { color:#fff1c8; }
+  .chain-line.final { color:var(--gold); font-weight:bold; margin-top:.5em; }
 
   .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: min(1100px, 94vw); }
   .tile {
@@ -2718,6 +2722,17 @@ function renderLobby(s, joined) {
   });
 }
 
+function renderChain(target, chain, fallback) {
+  target.replaceChildren();
+  if (!Array.isArray(chain) || !chain.length) { target.textContent = fallback || ''; return; }
+  chain.forEach((sentence, i) => {
+    const line = document.createElement('div');
+    line.className = 'chain-line' + (i ? ' bridge' : '') + (i === chain.length - 1 ? ' final' : '');
+    line.textContent = sentence;
+    target.appendChild(line);
+  });
+}
+
 function renderMedia(q, qIndex) {
   const panel = $('question-media');
   const key = String(qIndex);
@@ -2727,25 +2742,34 @@ function renderMedia(q, qIndex) {
   panel.replaceChildren();
   const label = document.createElement('div');
   label.className = 'media-label';
-  label.textContent = q.media.label || 'Musikklip';
-  const frame = document.createElement('iframe');
-  const origin = encodeURIComponent(window.location.origin);
-  frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(q.media.id) + '?start=' + encodeURIComponent(q.media.start || 0) + '&end=' + encodeURIComponent(q.media.end || 0) + '&controls=1&rel=0&playsinline=1&enablejsapi=1&origin=' + origin;
-  frame.title = q.media.label || 'Musikklip';
-  frame.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
-  frame.referrerPolicy = 'no-referrer-when-downgrade';
-  frame.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-  frame.loading = 'eager';
-  frame.allowFullscreen = true;
+  label.textContent = q.media.label || 'Videoklip';
+  const video = document.createElement('video');
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  video.setAttribute('aria-label', q.media.label || 'Videoklip');
+  const source = document.createElement('source');
+  source.src = q.media.src;
+  source.type = 'video/webm';
+  video.appendChild(source);
   const note = document.createElement('div');
   note.className = 'media-note';
-  note.textContent = 'Afspil direkte her på værts-skærmen med ▶. Hvis YouTube stadig blokerer videoen, kan du åbne den fulde afspiller:';
-  const open = document.createElement('a');
-  open.className = 'media-open';
-  open.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(q.media.id) + '&t=' + encodeURIComponent(q.media.start || 0) + 's';
-  open.target = '_blank'; open.rel = 'noopener noreferrer';
-  open.textContent = '▶ Afspil klippet med lyd';
-  panel.append(label, frame, note, open);
+  note.textContent = 'Afspil klippet her på værts-skærmen. Spørgsmålet bliver stående, mens I ser med.';
+  const credit = document.createElement('div');
+  credit.className = 'media-credit';
+  credit.textContent = 'Klip: ' + (q.media.attribution || 'Wikimedia Commons');
+  const sourceLink = document.createElement('a');
+  sourceLink.href = q.media.source;
+  sourceLink.target = '_blank';
+  sourceLink.rel = 'noopener noreferrer';
+  sourceLink.textContent = 'Kilde og licens';
+  sourceLink.style.color = 'inherit';
+  sourceLink.style.marginLeft = '.5em';
+  credit.appendChild(sourceLink);
+  video.addEventListener('error', () => {
+    note.textContent = 'Videoen kunne ikke indlæses. Kontrollér internetforbindelsen, og brug afspilningsknappen igen.';
+  });
+  panel.append(label, video, note, credit);
   panel.style.display = 'block';
 }
 
@@ -2754,7 +2778,7 @@ function renderQuestion(s, joined, answered) {
   const q = s.question;
   $('q-category').textContent = q.catIcon + ' ' + q.catName;
   $('q-count').textContent = 'Spørgsmål ' + (s.qIndex + 1) + ' af ' + s.total;
-  $('question-text').textContent = q.q;
+  renderChain($('question-text'), q.chain, q.q);
   renderMedia(q, s.qIndex);
 
   const tiles = $('tiles');
@@ -2785,7 +2809,7 @@ function renderReveal(s, answered) {
   showScreen('screen-reveal');
   const q = s.question;
   $('r-category').textContent = q.catIcon + ' ' + q.catName + ' · facit';
-  $('r-question').textContent = q.q;
+  renderChain($('r-question'), q.chain, q.q);
   const mediaPanel = $('question-media');
   mediaPanel.replaceChildren(); mediaPanel.style.display = 'none'; delete mediaPanel.dataset.q;
 
