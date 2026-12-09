@@ -2725,7 +2725,7 @@ function renderLobby(s, joined) {
 function renderChain(target, chain, fallback) {
   target.replaceChildren();
   if (!Array.isArray(chain) || !chain.length) { target.textContent = fallback || ''; return; }
-  const tokens = sentence => Array.from(sentence.matchAll(/[\\p{L}\\d’'-]+/gu));
+  const tokens = sentence => Array.from(sentence.matchAll(/[\p{L}\d’'-]+/gu));
   chain.forEach((sentence, i) => {
     const line = document.createElement('div');
     line.className = 'chain-line' + (i ? ' bridge' : '') + (i === chain.length - 1 ? ' final' : '');
