@@ -1,131 +1,88 @@
 'use strict';
 
 /* ================================================================
-   Julequiz-spørgsmål — rediger gerne! For hvert spørgsmål:
-   cat  : 'jul' | 'halvfems' | 'viden'
-   q    : spørgsmålet
-   opts : 4 svarmuligheder (A, B, C, D)
-   a    : indeks på det rigtige svar (0=A, 1=B, 2=C, 3=D)
-   fact : sjov fakta der vises efter facit
+   Julequiz-spørgsmål — mobiludgaven
+   cat     : kategori-id
+   q       : spørgsmål
+   opts    : fire svarmuligheder
+   a       : korrekt svar (0=A, 1=B, 2=C, 3=D)
+   fact    : kort fun fact efter facit
+   seconds : valgfri ekstra svartid
+   media   : valgfrit musikklip, der vises på værts-skærmen
 ================================================================ */
 
 const CATEGORIES = [
-  { id: 'jul', name: 'Dansk jul', icon: '🎄' },
-  { id: 'halvfems', name: "80'erne & 90'erne", icon: '📼' },
-  { id: 'viden', name: 'Generel viden m. humor', icon: '🧠' }
+  { id: 'jul', name: 'Danske juletraditioner', icon: '🎄' },
+  { id: 'hits', name: 'Julehits & nostalgi', icon: '🎧' },
+  { id: 'finale', name: 'Finale: hurtig & skæv', icon: '✨' }
 ];
 
 const QUESTIONS = [
-  /* ---------- Dansk jul ---------- */
-  { cat: 'jul', q: 'Hvilken farve har tallene på et klassisk kalenderlys?',
-    opts: ['Rød', 'Blå', 'Guld', 'Neonpink'], a: 0,
-    fact: 'Kalenderlyset blev populært i Danmark i 1930\'erne – og tallene SKAL være røde. Det er næsten lov.' },
+  /* ---------- Danske juletraditioner ---------- */
+  { cat: 'jul', q: 'Hvornår fejrer de fleste danskere juleaften?',
+    opts: ['23. december', '24. december', '25. december', 'Første søndag i advent'], a: 1,
+    fact: 'I Danmark samles mange om juletræ, and eller flæskesteg og gaver den 24. december.' },
 
-  { cat: 'jul', q: 'Under hvilken plante skal man ifølge traditionen kysse?',
-    opts: ['Kristtorn', 'Mistelten', 'Gran', 'Padderok'], a: 1,
-    fact: 'Misteltenen er en halvparasit, der lever af træer. Romantik med en mørk side.' },
+  { cat: 'jul', q: 'Hvad gemmer man traditionelt i risalamanden?',
+    opts: ['En hel hasselnød', 'En mandel', 'En kaffebønne', 'En lille sukkerstok'], a: 1,
+    fact: 'Den, der finder mandlen, får ofte mandelgaven — eller æren af at holde pokerfjæset længst.' },
 
-  { cat: 'jul', q: 'Hvad kaldes Julemanden i Sverige?',
-    opts: ['Julenissen', 'Jultomten', 'Julebocken', 'Svenske-Santa'], a: 1,
-    fact: 'Jultomten – og han er historisk set en blanding af julemand og gårdnissen.' },
+  { cat: 'jul', q: 'Hvor mange lys er der normalt på en adventskrans?',
+    opts: ['To', 'Tre', 'Fire', 'Fem'], a: 2,
+    fact: 'Ét lys for hver søndag i advent. Nogle tænder dem alle på én gang — men det er en anden quiz.' },
 
-  { cat: 'jul', q: 'Hvad er den klassiske hovedret på mange danske juleborde?',
-    opts: ['Kylling i karry', 'Sushibræt', 'Flæskesteg med svær', 'Pandekager'], a: 2,
-    fact: 'Flæskestegen skal have sprøde svær. Ellers er det officielt en skandale.' },
+  { cat: 'jul', q: 'Hvilken tv-nisse debuterede i julekalenderen Alletiders Jul?',
+    opts: ['Pyrus', 'Tinka', 'Nissebanden', 'Pelle Pilot'], a: 0,
+    fact: 'Alletiders Jul blev vist på TV 2 i 1994, og Jan Linnebjerg spillede Pyrus.' },
 
-  { cat: 'jul', q: 'Hvor mange lys har en typisk dansk adventskrans?',
-    opts: ['3', '4', '5', 'Ét kæmpestort'], a: 1,
-    fact: 'Ét pr. søndag i advent – tændt i rækkefølge frem mod 4. søndag.' },
+  { cat: 'jul', q: 'Hvilket land forbindes især med den store halm-julebuk i Gävle?',
+    opts: ['Norge', 'Sverige', 'Island', 'Tyskland'], a: 1,
+    fact: 'Gävlebocken er blevet rejst i den svenske by Gävle siden 1966. Dens skæbne følges næsten som en sportsbegivenhed.' },
 
-  { cat: 'jul', q: 'Hvad laver man typisk af rester af risengrød?',
-    opts: ['Vafler', 'Iskager', 'Klatkager', 'Pizza'], a: 2,
-    fact: 'Klatkager: grøden blandes med æg og mel og steges gyldne på panden. Mmm.' },
+  /* ---------- Julehits & nostalgi ---------- */
+  { cat: 'hits', q: 'Lyt til klippet: Hvilken britisk duo står bag Last Christmas?',
+    opts: ['Pet Shop Boys', 'Wham!', 'Eurythmics', 'Tears for Fears'], a: 1,
+    fact: 'Wham! udgav Last Christmas i 1984. George Michael skrev og producerede sangen.',
+    seconds: 35, media: { id: 'E8gmARGvPlI', label: 'Musikklip · spil introen', start: 25, end: 37 } },
 
-  { cat: 'jul', q: 'Hvor bor Julemanden ifølge den danske tradition?',
-    opts: ['Grønland', 'Nordpolen', 'Finland', 'Rødovre'], a: 0,
-    fact: 'Danmark er et af de få lande, der sender breve til Julemanden i Grønland. Han svarer årligt til ca. 30.000 børn!' },
+  { cat: 'hits', q: 'Hvem spiller Kevin McCallister i Alene Hjemme?',
+    opts: ['Macaulay Culkin', 'Elijah Wood', 'Joseph Gordon-Levitt', 'Daniel Radcliffe'], a: 0,
+    fact: 'Filmen udkom i 1990. Macaulay Culkin var 10 år, da den havde premiere.' },
 
-  { cat: 'jul', q: 'I hvilken ret gemmer man ofte én mandel – og den, der finder den, vinder en gave?',
-    opts: ['Rugbrød', 'Leverpostej', 'Kartoffelsalat', 'Ris à la mande'], a: 3,
-    fact: 'Mandelgaven er århundreder gammel tradition. Chefen for spyttet vinder.' },
+  { cat: 'hits', q: 'Lyt til klippet: Hvilken svensk gruppe synger Dancing Queen?',
+    opts: ['Roxette', 'Ace of Base', 'ABBA', 'A*Teens'], a: 2,
+    fact: 'Dancing Queen udkom i 1976 og blev ABBAs eneste nummer ét på den amerikanske Billboard Hot 100.',
+    seconds: 35, media: { id: 'xFrGuyw1V8s', label: 'Musikklip · spil introen', start: 20, end: 32 } },
 
-  { cat: 'jul', q: 'I hvilken julekalender-serie optrådte nissen Pyrus for første gang?',
-    opts: ['Alletiders jul', 'Bamses jul', 'Nissebanden', 'Magnus og myggen'], a: 0,
-    fact: '"Alletiders jul" fra 1994 på TV 2 – med Jan Linnebjerg som Pyrus.' },
+  { cat: 'hits', q: 'Hvilket dansk band udgav Barbie Girl i 1997?',
+    opts: ['Me & My', 'Aqua', 'Cartoons', 'Daze'], a: 1,
+    fact: 'Aqua blev et internationalt popfænomen — og Barbie Girl blev et kæmpe hit i sommeren 1997.' },
 
-  /* ---------- 80'erne & 90'erne ---------- */
-  { cat: 'halvfems', q: 'I hvilket år faldt Berlinmuren?',
-    opts: ['1985', '1987', '1989', '1991'], a: 2,
-    fact: '9. november 1989 – og der blev slået mønter ud af muren i mere end én forstand.' },
+  { cat: 'hits', q: 'Lyt til klippet: Hvem synger Billie Jean?',
+    opts: ['Prince', 'Stevie Wonder', 'Michael Jackson', 'Lionel Richie'], a: 2,
+    fact: 'Billie Jean lå på Thriller fra 1982. Den berømte moonwalk kom senere ved Motown 25.',
+    seconds: 35, media: { id: 'Zi_XLOBDo_Y', label: 'Musikklip · spil introen', start: 10, end: 22 } },
 
-  { cat: 'halvfems', q: 'Hvilket dansk band stod bag "Sleeping My Day Away"?',
-    opts: ['D-A-D', 'Gasolin\'', 'Shu-bi-dua', 'TV-2'], a: 0,
-    fact: 'D-A-D var oprindeligt "Disneyland After Dark" – indtil en musefabrik krævede navneskift.' },
+  /* ---------- Finale: hurtig & skæv ---------- */
+  { cat: 'finale', q: 'Hvilket dyr har tre hjerter og blåt blod?',
+    opts: ['Haj', 'Blæksprutte', 'Pingvin', 'Søhest'], a: 1,
+    fact: 'To hjerter pumper blod til gællerne, og ét sender det rundt i kroppen. Ret meget julefrokost for ét dyr.' },
 
-  { cat: 'halvfems', q: 'Hvem spillede Marty McFly i "Tilbage til Fremtiden"?',
-    opts: ['Tom Cruise', 'Michael J. Fox', 'Keanu Reeves', 'Din nabo Søren'], a: 1,
-    fact: 'Michael J. Fox filmede samtidig sitcom-serien "Family Ties" – 10-timersdage i flere måneder.' },
+  { cat: 'finale', q: 'Hvilken farve har isbjørnens hud under pelsen?',
+    opts: ['Hvid', 'Sort', 'Lyserød', 'Blå'], a: 1,
+    fact: 'Pelsen ser hvid ud, men huden er sort. Et effektivt lille trick til at samle varme.' },
 
-  { cat: 'halvfems', q: 'Hvad betyder "V" i VHS?',
-    opts: ['Victor', 'Video', 'Vibration', 'Vildt'], a: 1,
-    fact: 'Video Home System. "Vil du låne båndet? Så husk at spole tilbage!"' },
+  { cat: 'finale', q: 'Du laver 2 liter gløgg og skænker 2 deciliter til hver af 7 personer. Hvor meget er der tilbage?',
+    opts: ['0,2 liter', '0,4 liter', '0,6 liter', '1 liter'], a: 2,
+    fact: 'Syv gange 2 deciliter er 1,4 liter. Den sidste portion er til quizværten.' },
 
-  { cat: 'halvfems', q: 'Hvilken håndholdt konsol med grå skærm og Tetris kom på markedet i 1989?',
-    opts: ['Game Gear', 'Nintendo DS', 'Game Boy', 'En liste og en blyant'], a: 2,
-    fact: 'Game Boy overlevede fald, vinterferier og batteriskifte. Ukendt for nutidens skørskårne smartphones.' },
+  { cat: 'finale', q: 'Hvilken planet er hjemsted for Olympus Mons, solsystemets største kendte vulkan?',
+    opts: ['Venus', 'Jorden', 'Mars', 'Jupiter'], a: 2,
+    fact: 'Olympus Mons er omkring 22 kilometer høj — næsten tre gange Mount Everest.' },
 
-  { cat: 'halvfems', q: 'Hvilket kassetteformat kæmpede VHS mod i 80\'erne?',
-    opts: ['Betamax', 'Blu-ray', 'MiniDisc', 'Kassettebånd (til musik)'], a: 0,
-    fact: 'Sony\'s Betamax tabte formatkrigen, selvom mange sagde det var det bedre system. Historien er uretfærdig.' },
-
-  { cat: 'halvfems', q: 'Hvem vandt Melodi Grand Prix for Danmark i år 2000?',
-    opts: ['Aqua', 'Brødrene Olsen', 'Michael Learns to Rock', 'Whigfield'], a: 1,
-    fact: '"Fly on the Wings of Love" – Danmarks anden Grand Prix-sejr nogensinde.' },
-
-  { cat: 'halvfems', q: 'Hvilken popsanger blev kaldt "King of Pop"?',
-    opts: ['Prince', 'George Michael', 'Michael Jackson', 'Kim Larsen'], a: 2,
-    fact: 'Før MTV ville et sort ansigt ikke sendes i primetime. Michael Jackson ændrede alt det.' },
-
-  { cat: 'halvfems', q: 'Hvilken sneakersmodel med en pumpeknap var "must have" i 90\'erne?',
-    opts: ['Adidas Superstar', 'Converse All Star', 'Nike Cortez', 'Reebok Pump'], a: 3,
-    fact: 'Pump knappen "blæste" skoen op om foden. Fungerede måske ikke – men lød fedt.' },
-
-  /* ---------- Generel viden m. humor ---------- */
-  { cat: 'viden', q: 'Hvilket havdyr har tre hjerter?',
-    opts: ['Hajen', 'Blæksprutten', 'Tunfisken', 'Julemanden efter risengrøden'], a: 1,
-    fact: 'Blæksprutten har også blåt blod. Den er grundlæggende et rumvæsen, der blev væk.' },
-
-  { cat: 'viden', q: 'Hvilken planet kaldes "den røde planet"?',
-    opts: ['Venus', 'Jupiter', 'Mars', 'Månen'], a: 2,
-    fact: 'Månen er forresten slet ikke en planet. Sorry.' },
-
-  { cat: 'viden', q: 'Hvilket af disse dyr kan ikke hoppe?',
-    opts: ['Kanin', 'Kænguru', 'Frø', 'Elefant'], a: 3,
-    fact: 'En elefant har altid mindst ét ben i jorden. Det er dyrelivets tryghedsnarkoman.' },
-
-  { cat: 'viden', q: 'Hvilken "grønsag" er teknisk set en frugt?',
-    opts: ['Gulerod', 'Tomat', 'Kartoffel', 'Løg'], a: 1,
-    fact: 'Botanisk set er en frugt noget, der vokser fra blomsten. Salatbaren er grundlæggende et løgnkabinet.' },
-
-  { cat: 'viden', q: 'Til hvad bruger man FLERE ansigtsmuskler?',
-    opts: ['At smile', 'At surmule', 'At blinke', 'At gabe'], a: 1,
-    fact: 'Ca. 43 muskler til at surmule mod ca. 17 til at smile. Så det er rent fysisk hårdere at være sur.' },
-
-  { cat: 'viden', q: 'Hvor hurtigt bevæger en havesnegl sig typisk?',
-    opts: ['Ca. 1 meter i timen', 'Ca. 10 km/t', 'Ca. lydens hastighed', 'Hurtigere end DHL'], a: 0,
-    fact: 'Sneglen når ca. 1 meter i timen – altså dagen-dag til at krydse en fodgængerovergang.' },
-
-  { cat: 'viden', q: 'Hvilket mineral er bananer særligt rige på?',
-    opts: ['Jern', 'Kalium', 'Calcium', 'Guld (næsten)'], a: 1,
-    fact: 'Kalium er med til at styre nervesignaler. Det er derfor bananer er råd til fest.' },
-
-  { cat: 'viden', q: 'Hvad er verdens største ø?',
-    opts: ['Madagascar', 'Island', 'Grønland', 'Fyn'], a: 2,
-    fact: 'Grønland – ca. 2,2 millioner km². Fyn er dog stadig flottere.' },
-
-  { cat: 'viden', q: 'Hvor mange knogler har et voksent menneske?',
-    opts: ['106', '206', '306', '1337'], a: 1,
-    fact: '206 knogler. Børn har flere (ca. 270) – nogle vokser sammen undervejs.' }
+  { cat: 'finale', q: 'På en almindelig terning: Hvilket tal ligger over for 1?',
+    opts: ['2', '4', '5', '6'], a: 3,
+    fact: 'På en standardterning summerer modstående sider til 7. Nu må ingen vende terningen for at tjekke.' }
 ];
 
 module.exports = { QUESTIONS, CATEGORIES };
