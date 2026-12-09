@@ -59,7 +59,7 @@ function snapshot(includeAnswer) {
     const cat = CATEGORIES.find(c => c.id === q.cat) || { name: '', icon: '' };
     s.question = {
       catName: cat.name, catIcon: cat.icon,
-      q: q.q, options: q.opts, media: q.media || null,
+      q: q.q, chain: q.chain || null, options: q.opts, media: q.media || null,
       endsAt: state.endsAt, duration: q.seconds || ROUND_TIME
     };
     if (state.phase === 'reveal') {
@@ -120,7 +120,7 @@ function startQuestion(i) {
     p.lastPoints = 0;
   }
   clearTimeout(revealTimer);
-  revealTimer = setTimeout(autoReveal, ROUND_TIME * 1000 + 400);
+  revealTimer = setTimeout(autoReveal, (state.question.seconds || ROUND_TIME) * 1000 + 400);
   broadcast();
 }
 
