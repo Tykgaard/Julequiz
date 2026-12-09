@@ -85,6 +85,58 @@
   .pm-row { display: flex; gap: .6rem; align-items: center; background: rgba(255,255,255,.08); border-radius: 12px; padding: .5em 1em; }
   .pm-rank { width: 1.6em; color: #ffd166; font-weight: bold; }
   .pm-name { flex: 1; text-align: left; }
+
+  /* ---------- Julequiz: varm, rolig mobiloplevelse ---------- */
+  body {
+    background:
+      radial-gradient(ellipse at 50% -18%, rgba(76,132,103,.45), transparent 46%),
+      radial-gradient(ellipse at 100% 100%, rgba(179,126,45,.16), transparent 42%),
+      linear-gradient(155deg, #102d26 0%, #0a1d1b 54%, #071513 100%);
+  }
+  .screen { padding: 22px 18px max(22px, env(safe-area-inset-bottom)); gap: 12px; }
+  .screen.active { animation: screen-in .32s ease-out both; }
+  @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  h1, h2 { color: #f3d48b; letter-spacing: .01em; }
+  .sub { color: rgba(255,248,236,.78); }
+  input { border-color: rgba(243,212,139,.42); background: rgba(255,255,255,.09); border-radius: 18px; }
+  input:focus { border-color: #f3d48b; }
+  .btn { border-radius: 16px; background: linear-gradient(135deg,#d2aa57,#a77927); color:#18251d; box-shadow:0 5px 0 #74531e; }
+  .btn.green { background: linear-gradient(135deg,#74b88a,#337653); color:#fff; box-shadow:0 5px 0 #204c35; }
+  .you-chip { background:rgba(255,255,255,.09); border-color:rgba(243,212,139,.48); border-radius:14px; }
+
+  #s-question { justify-content:flex-start; gap: 14px; }
+  .q-head { min-height:42px; margin-bottom:2px; opacity:1; }
+  #q-cat { display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid rgba(243,212,139,.35); border-radius:999px; background:rgba(255,255,255,.07); color:#f3d48b; font-size:.75rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  #q-num { padding:8px 11px; border-radius:12px; background:rgba(255,255,255,.07); color:rgba(255,248,236,.72); font-size:.78rem; font-weight:700; letter-spacing:.06em; }
+  #timer-wrap { height:7px; background:rgba(255,255,255,.13); margin:0 0 2px; }
+  #timer-bar { border-radius:999px; background:linear-gradient(90deg,#77bc8e,#f3d48b); }
+  .q-text { margin:5px 0 4px; max-width:540px; font-size:clamp(1.45rem,6vw,2rem); line-height:1.28; font-weight:750; letter-spacing:-.02em; }
+  #media-hint { padding:10px 13px; border-radius:14px; color:#f3d48b; background:rgba(243,212,139,.1); border:1px solid rgba(243,212,139,.28); font-size:.88rem; text-align:center; }
+  .answers { display:grid; grid-template-columns:1fr; gap:10px; flex:none; width:100%; margin-top:2px; }
+  .ans, .ans.a0, .ans.a1, .ans.a2, .ans.a3 {
+    min-height:64px; padding:12px 15px; flex-direction:row; justify-content:flex-start; gap:13px;
+    border:1px solid rgba(26,67,51,.10); border-radius:17px; color:#18352b;
+    background:linear-gradient(180deg,rgba(255,253,247,.99),rgba(245,241,228,.97));
+    box-shadow:0 5px 15px rgba(0,0,0,.16); text-align:left; font-size:1rem;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+  }
+  .ans .shape { width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; border-radius:11px; background:#e8e1cc; color:#48604e; font-size:.85rem; font-weight:900; }
+  .ans:active { transform:scale(.985); }
+  .ans.chosen { outline:none; border:2px solid #78b990; background:linear-gradient(180deg,#f3fff5,#e2f3e7); box-shadow:0 0 0 4px rgba(120,185,144,.18),0 6px 18px rgba(0,0,0,.18); }
+  .ans.chosen .shape { background:#337653; color:white; }
+  .ans:disabled:not(.chosen) { filter:none; opacity:.63; }
+  .sent { color:#f3d48b; background:rgba(243,212,139,.09); border:1px solid rgba(243,212,139,.24); border-radius:14px; padding:10px; font-size:.95rem; }
+  .fb.ok { color:#90d5a5; } .fb.no { color:#f09e8e; }
+  .big-score { color:#f3d48b; }
+  .pm-row { border-radius:15px; background:rgba(255,255,255,.085); border:1px solid rgba(255,255,255,.07); padding:.75em 1em; }
+  .pm-rank { color:#f3d48b; }
+  @media (max-height: 740px) {
+    #s-question { gap:9px; padding-top:14px; }
+    .q-text { font-size:1.35rem; }
+    .ans, .ans.a0, .ans.a1, .ans.a2, .ans.a3 { min-height:57px; padding:10px 13px; }
+    .answers { gap:8px; }
+  }
+
 </style>
 </head>
 <body>
@@ -115,6 +167,7 @@
   </div>
   <div id="timer-wrap"><div id="timer-bar"></div></div>
   <div class="q-text" id="q-text"></div>
+  <div id="media-hint" style="display:none"></div>
   <div class="answers" id="answers"></div>
   <div class="sent" id="sent-msg" style="display:none;">Svar sendt ✓ — vi venter på de andre…</div>
 </section>
@@ -147,7 +200,7 @@
 
 const $ = id => document.getElementById(id);
 const screens = ['s-login', 's-lobby', 's-question', 's-reveal', 's-scoreboard', 's-podium'];
-const SHAPES = ['▲', '◆', '●', '■'];
+const SHAPES = ['A', 'B', 'C', 'D'];
 const ROUND_TIME_FALLBACK = 20;
 
 let myId = localStorage.getItem('jq_id') || null;
@@ -274,6 +327,9 @@ function render(s) {
       $('q-cat').textContent = q.catIcon + ' ' + q.catName;
       $('q-num').textContent = (s.qIndex + 1) + '/' + s.total;
       $('q-text').textContent = q.q;
+      const mediaHint = $('media-hint');
+      mediaHint.style.display = q.media ? '' : 'none';
+      mediaHint.textContent = q.media ? '🎬 Se på værts-skærmen — musikklippet spiller dér' : '';
       $('sent-msg').style.display = answeredThis ? '' : 'none';
       const box = $('answers');
       box.innerHTML = '';
