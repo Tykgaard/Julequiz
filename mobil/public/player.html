@@ -237,10 +237,29 @@ const Sound = {
 function renderChain(target, chain, fallback) {
   target.replaceChildren();
   if (!Array.isArray(chain) || !chain.length) { target.textContent = fallback || ''; return; }
+  const tokens = sentence => Array.from(sentence.matchAll(/[\\p{L}\\d’'-]+/gu));
   chain.forEach((sentence, i) => {
     const line = document.createElement('div');
     line.className = 'chain-line' + (i ? ' bridge' : '') + (i === chain.length - 1 ? ' final' : '');
-    line.textContent = sentence;
+    const current = tokens(sentence);
+    const prev = i ? tokens(chain[i - 1]) : [];
+    const next = i < chain.length - 1 ? tokens(chain[i + 1]) : [];
+    const marks = [];
+    if (i && prev.length && current.length && prev[prev.length - 1][0].toLowerCase() === current[0][0].toLowerCase())
+      marks.push([current[0].index, current[0].index + current[0][0].length]);
+    if (next.length && current.length && current[current.length - 1][0].toLowerCase() === next[0][0].toLowerCase())
+      marks.push([current[current.length - 1].index, current[current.length - 1].index + current[current.length - 1][0].length]);
+    marks.sort((a, b) => a[0] - b[0]);
+    let cursor = 0;
+    for (const [from, to] of marks) {
+      if (from < cursor) continue;
+      line.appendChild(document.createTextNode(sentence.slice(cursor, from)));
+      const strong = document.createElement('strong');
+      strong.textContent = sentence.slice(from, to);
+      line.appendChild(strong);
+      cursor = to;
+    }
+    line.appendChild(document.createTextNode(sentence.slice(cursor)));
     target.appendChild(line);
   });
 }
