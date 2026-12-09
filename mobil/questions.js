@@ -14,9 +14,9 @@ const QUESTIONS = [
   { cat: 'jul',
     chain: [
       'Til at betale julegaverne må nissen have penge i en bank.',
-      'Bank kan også betyde bredden langs en flod.',
-      'Floderne i Amazonas løber gennem verdens største tropiske regnskov.',
-      'Hvad hedder den regnskov?'
+      'Bank kan også betyde jorden langs en flod.',
+      'Flod kan føre os til Amazonas, hvor verdens største tropiske regnskov ligger.',
+      'Amazonas er både navnet på en flod og på den enorme regnskov. Hvad kaldes regnskoven?'
     ],
     opts: ['Amazonas', 'Congos regnskov', 'Daintree', 'Borneos regnskov'], a: 0,
     fact: 'Amazonas er verdens største tropiske regnskov. Den dækker et område på størrelse med omtrent 17 Danmarker.' },
@@ -46,7 +46,7 @@ const QUESTIONS = [
       'Nissen løfter juletræet med en kran.',
       'Kran kan også betyde vandhanen i køkkenet.',
       'Køkkenet er dér, hvor man kan fylde et glas med vand.',
-      'Vandmolekylet består af hvor mange hydrogenatomer og oxygenatomer?'
+      'Vand består af hvor mange hydrogenatomer og oxygenatomer?'
     ],
     opts: ['1 hydrogen og 2 oxygen', '2 hydrogen og 2 oxygen', '1 hydrogen og 1 oxygen', '2 hydrogen og 1 oxygen'], a: 3,
     fact: 'H₂O betyder to hydrogenatomer og ét oxygenatom. Kranen i køkkenet er ikke en kemiker, men den leverer råvaren.' },
@@ -55,7 +55,7 @@ const QUESTIONS = [
     chain: [
       'Julegaven gemmer sig i en kasse.',
       'Kasse kan også være stedet, hvor man betaler i supermarkedet.',
-      'Supermarkedet lægger moms oven i prisen.',
+      'Supermarkedet lægger moms oven i prisen og beregner moms.',
       'Moms er normalt hvor mange procent i Danmark?'
     ],
     opts: ['20 %', '24 %', '25 %', '22 %'], a: 2,
@@ -63,10 +63,10 @@ const QUESTIONS = [
 
   { cat: 'hits',
     chain: [
-      'Rensdyret trækker julemandens slæde.',
-      'Slæden glider på sne, mens rensdyret finder vej.',
-      'Vej kan være en sti i skoven eller et spor til dyrefamilien i klippet.',
-      'Klippet viser et rensdyr. Hvilken familie tilhører det?'
+      'Rensdyret skal finde vej gennem sneen.',
+      'Sneen knirker under slæden og efterlader et spor.',
+      'Spor kan være fodaftryk eller et spor i en film.',
+      'Film kan vise dyr fra flere vinkler. Hvilken familie tilhører rensdyret i klippet?'
     ],
     opts: ['Hundefamilien', 'Hestefamilien', 'Kattefamilien', 'Hjortefamilien'], a: 3,
     fact: 'Rensdyr hører til hjortefamilien. På latin hedder arten Rangifer tarandus.',
@@ -77,8 +77,8 @@ const QUESTIONS = [
     chain: [
       'En juleaften kan man se en måne.',
       'Måne kan være vores naturlige satellit.',
-      'Satellitten ser Jorden på afstand.',
-      'Afstand til Månen er stor, men hvilket himmellegeme ser du gå ned bag Månen i klippet?'
+      'Satellit kan være et kunstigt apparat eller en naturlig måne.',
+      'Måne er her Månen set fra dens overflade: hvilket himmellegeme ser du gå ned bag Månen i klippet?'
     ],
     opts: ['Mars', 'Jorden', 'Solen', 'Venus'], a: 1,
     fact: 'Klippet viser Jorden gå ned bag Månens horisont, filmet af astronaut Reid Wiseman under Artemis II.',
@@ -87,10 +87,10 @@ const QUESTIONS = [
 
   { cat: 'hits',
     chain: [
-      'Til jul sætter man sig måske et mål om at undgå tør kalkun.',
-      'Mål tæller også, når bolden krydser stregen.',
-      'Stregen afgrænser banen.',
-      'Banen rummer hvor mange spillere pr. hold ved kampens start?'
+      'På julebordet tæller vi skiver af flæskesteg, ikke mål.',
+      'Mål kan betyde noget, man sætter sig for, eller en scoring i fodbold.',
+      'Fodbold spilles på en bane.',
+      'Bane til fodbold: hvor mange spillere pr. hold ved kampens start?'
     ],
     opts: ['9', '10', '11', '12'], a: 2,
     fact: 'Et almindeligt fodboldhold starter med 11 spillere på banen, inklusive målmanden.',
@@ -104,7 +104,7 @@ const QUESTIONS = [
       'Klippet viser vand, der falder som sne.',
       'Sne er frosset vand. Ved hvor mange grader Celsius fryser vand normalt?'
     ],
-    opts: ['−5 °C', '−1 °C', '0 °C', '5 °C'], a: 2,
+    opts: ['−5 °C', '0 °C', '−1 °C', '5 °C'], a: 1,
     fact: 'Rent vand fryser ved 0 °C ved normalt lufttryk. Snefnug kan dog godt have rejst langt, før de lander i snekuglen.',
     seconds: 60,
     media: { src: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Enjoying%20Snow.webm', label: 'Videoklip · Snevejr', attribution: 'Sapna Sony · CC BY-SA 4.0', source: 'https://commons.wikimedia.org/wiki/File:Enjoying_Snow.webm' } },
@@ -113,8 +113,8 @@ const QUESTIONS = [
     chain: [
       'Juletræet står midt i stuen.',
       'Stuen kan fyldes med musik og blinkende lys.',
-      'Lys kan også være det, en stjerne sender ud.',
-      'Stjernen, der topper træet, minder om hvilken tradition? I hvilket land forbindes det moderne pyntede juletræ især med sin oprindelse?'
+      'Lys kan også komme fra en stjerne.',
+      'Stjerne kan være julepynt, men juletræsskikken forbindes især med hvilket land?'
     ],
     opts: ['Danmark', 'Tyskland', 'Italien', 'Norge'], a: 1,
     fact: 'Det pyntede juletræ forbindes især med Tyskland, hvor skikken blev udbredt i 1500-tallet.',
@@ -133,10 +133,10 @@ const QUESTIONS = [
 
   { cat: 'finale',
     chain: [
-      'En stjerne kan toppe juletræet.',
+      'En stjerne kan toppe træet.',
       'Træet kan stå under en stjerneklar himmel.',
-      'Himmellegemer er blandt andet stjerner og planeter.',
-      'Planeten Jorden kredser om Solen. Hvad hedder den nærmeste stjerne efter Solen?'
+      'Himmel rummer himmellegemer som stjerner og planeter.',
+      'Planeter kredser om stjerner. Jorden kredser om Solen. Hvad hedder den nærmeste stjerne efter Solen?'
     ],
     opts: ['Sirius', 'Betelgeuse', 'Proxima Centauri', 'Polaris'], a: 2,
     fact: 'Proxima Centauri er den nærmeste stjerne efter Solen, godt fire lysår væk.' },
@@ -153,10 +153,10 @@ const QUESTIONS = [
 
   { cat: 'finale',
     chain: [
-      'Et skib kan have et dæk.',
-      'Dæk kan også være gummiet omkring et cykelhjul.',
-      'Hjul drejer rundt, ligesom hjulene på en spilleautomat.',
-      'Automater kan dele kort ud. Hvor mange kort er der i et almindeligt sæt uden jokere?'
+      'Et julekort kan godt være kort.',
+      'Kort kan også være papirbrikker, man deler ud i et spil.',
+      'Spil kan spilles med et sæt kort.',
+      'Kort: hvor mange er der i et almindeligt sæt uden jokere?'
     ],
     opts: ['48', '50', '54', '52'], a: 3,
     fact: 'Et standardspil har 52 kort uden jokere. Den heldige julemand får stadig ikke lov at tælle kort i kasinoet.' },
