@@ -80,7 +80,7 @@ function broadcast() {
   const playerData = JSON.stringify(snapshot(false));
   for (const c of sseClients) {
     try {
-      c.res.write('event: state\ndata: ' + (c.role === 'host' ? hostData : playerData) + '\n\n');
+      c.res.write('data: ' + (c.role === 'host' ? hostData : playerData) + '\n\n');
     } catch (e) { /* forbindelsen døde - fjernes ved close */ }
   }
 }
@@ -95,9 +95,14 @@ function addSseClient(res, role) {
   res.write('retry: 2000\n\n');
   const client = { res, role };
   sseClients.push(client);
+  // hold forbindelsen i live gennem WiFi-strømsparetilstande
+  const ping = setInterval(() => {
+    try { res.write(': ping\n\n'); } catch (e) { /* ignoreres */ }
+  }, 25000);
   // send øjebliksbillede med det samme
-  res.write('event: state\ndata: ' + JSON.stringify(snapshot(role === 'host')) + '\n\n');
+  res.write('data: ' + JSON.stringify(snapshot(role === 'host')) + '\n\n');
   res.on('close', () => {
+    clearInterval(ping);
     sseClients = sseClients.filter(c => c !== client);
   });
 }
