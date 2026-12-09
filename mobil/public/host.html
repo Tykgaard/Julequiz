@@ -2718,9 +2718,9 @@ function renderLobby(s, joined) {
   });
 }
 
-function renderMedia(q) {
+function renderMedia(q, qIndex) {
   const panel = $('question-media');
-  const key = String(state.qIndex);
+  const key = String(qIndex);
   if (!q.media) { panel.replaceChildren(); panel.style.display = 'none'; delete panel.dataset.q; return; }
   if (panel.dataset.q === key) return;
   panel.dataset.q = key;
@@ -2752,7 +2752,7 @@ function renderQuestion(s, joined, answered) {
   $('q-category').textContent = q.catIcon + ' ' + q.catName;
   $('q-count').textContent = 'Spørgsmål ' + (s.qIndex + 1) + ' af ' + s.total;
   $('question-text').textContent = q.q;
-  renderMedia(q);
+  renderMedia(q, s.qIndex);
 
   const tiles = $('tiles');
   if (tiles.children.length !== 4 || tiles.dataset.q !== s.qIndex + '') {
